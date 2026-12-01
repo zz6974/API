@@ -1,21 +1,25 @@
-#include "WebRTC.h"
+#include "../../../../include/api/infra/net/WebRTC.h"
 #include "../../../../Enviroment/libdatachannel/deps/plog/include/plog/Log.h"
 #include "api/common/Logger.h"
 #include "nlohmann/json.hpp"
 #include <rtc/rtppacketizationconfig.hpp>
 
-void WebRTCServer::Run() {
+auto api::infra::WebRTCServer::Run() -> void {
     if (!m_Running) {return;}
     m_thread = std::thread([this]() {
         web_server.Running();});
 }
 
-void WebRTCServer::Stop() {
+void api::infra::WebRTCServer::Stop() {
     m_Running = false;
     m_thread.join();
 }
 
-bool WebRTCServer::InitWebSocket(std::string &ip, int port) {
+std::shared_ptr<rtc::PeerConnection> api::infra::WebRTCServer::onPeerchannel() {
+    return m_pc;
+}
+
+bool api::infra::WebRTCServer::InitWebSocket(std::string &ip, int port) {
     bool f = web_server.Init(ip , port);
     if (!f) {
         LOG_ERROR("Failed to init WebSocket server");
@@ -51,20 +55,19 @@ bool WebRTCServer::InitWebSocket(std::string &ip, int port) {
     return f;
 }
 
-void WebRTCServer::SetRemoteDescription(const std::string &sdp) {
+void api::infra::WebRTCServer::SetRemoteDescription(const std::string &sdp) {
     if (!m_pc) {
         LOG_ERROR("PeerConnection not initialized");
         return;
     }
     try {
         m_pc->setRemoteDescription(sdp);   //SDP
-        m_track -> setDescription(sdp);
     } catch (const std::exception &e) {
         LOG_ERROR("setRemoteDescription failed: {}", e.what());
     }
 }
 
-void WebRTCServer::AddRemoteCandidate(const std::string &candidate) {
+void api::infra::WebRTCServer::AddRemoteCandidate(const std::string &candidate) {
     if (!m_pc) {
         LOG_ERROR("PeerConnection not initialized");
         return;
@@ -76,7 +79,7 @@ void WebRTCServer::AddRemoteCandidate(const std::string &candidate) {
     }
 }
 
-bool WebRTCServer::SendSignal(const std::string &json) {
+bool api::infra::WebRTCServer::SendSignal(const std::string &json) {
     auto *client = web_server.getClient(m_ClientId);
     if (!client) {
         LOG_WARN("no client connected");
@@ -85,7 +88,7 @@ bool WebRTCServer::SendSignal(const std::string &json) {
     return client->SendText(json.c_str());
 }
 
-bool WebRTCServer::SendText(const std::string &text) {
+bool api::infra::WebRTCServer::SendText(const std::string &text) {
     if (!m_dc || !m_dc->isOpen()) {
         LOG_WARN("DataChannel not open");
         return false;
@@ -99,7 +102,7 @@ bool WebRTCServer::SendText(const std::string &text) {
     }
 }
 
-bool WebRTCServer::SendBinary(const void *data, size_t size) {
+bool api::infra::WebRTCServer::SendBinary(const void *data, size_t size) {
     if (!m_dc || !m_dc->isOpen()) {
         LOG_WARN("DataChannel not open");
         return false;
@@ -108,7 +111,6 @@ bool WebRTCServer::SendBinary(const void *data, size_t size) {
         return false;
     }
     try {
-        // void* 收窄为 std::byte*,构造 rtc::binary 后发送
         const auto *bytes = static_cast<const std::byte *>(data);
         m_dc->send(rtc::binary(bytes, bytes + size));
         return true;
@@ -118,10 +120,10 @@ bool WebRTCServer::SendBinary(const void *data, size_t size) {
     }
 }
 
-void WebRTCServer::SetupDatachannel() {
-    if (!m_dc) return;
-    m_dc->onOpen([this]() { HandleOpen(); });
-    m_dc->onClosed([this]() { HandleClose(); });
+bool api::infra::WebRTCServer::SetupDatachannel() {
+    if (!m_dc) return false ;
+    m_dc->onOpen([this]()  { LOG_INFO("WebRTC DataChannel opened"); });
+    m_dc->onClosed([this]() { LOG_INFO("WebRTC DataChannel closed"); });
     m_dc->onMessage([this](rtc::message_variant data) {
         if (std::holds_alternative<std::string>(data)) {
             HandleMessage(std::get<std::string>(data), false);
@@ -130,9 +132,11 @@ void WebRTCServer::SetupDatachannel() {
             HandleMessage(std::string(reinterpret_cast<const char *>(bin.data()), bin.size()), true);
         }
     });
+
+    return true;
 }
 
-void WebRTCServer::SetupPeerConnection() {
+bool api::infra::WebRTCServer::SetupPeerConnection() {
     rtc::Configuration config;
     config.iceServers.emplace_back("stun:stun.l.google.com:19302");
     m_pc = std::make_shared<rtc::PeerConnection>(config);
@@ -157,34 +161,60 @@ void WebRTCServer::SetupPeerConnection() {
 
     m_dc = m_pc->createDataChannel("data");
     SetupDatachannel(); //注册
-    //配置视频通道
-    rtc::Description::Video video;
-    //rtc::Description::Audio audio;    音频
-    video.addH264Codec(96);
-    video.addSSRC(1, "video-send");
-    m_track = m_pc->addTrack(video);
-
-    auto rtpConfig = std::make_shared<rtc::RtpPacketizationConfig>(
-    1, "video-send", 96, rtc::H264RtpPacketizer::defaultClockRate);
-    auto packetizer = std::make_shared<rtc::H264RtpPacketizer>(
-        rtc::NalUnit::Separator::Length, rtpConfig);
-    m_track->setMediaHandler(packetizer);
 
     m_pc->setLocalDescription(m_Type);
+    m_pc -> onStateChange([this](rtc::PeerConnection::State state) {
+        if (state == rtc::PeerConnection::State::Connected) {
+            start();
+        }
+    });
+    return true;
 }
 
-void WebRTCServer::HandleOpen() {
-    LOG_INFO("WebRTC DataChannel opened");
+void api::infra::WebRTCServer::HandleMessage(const std::string &message, bool isBinary) {
+    if (isBinary) {
+        LOG_INFO("Received binary message of size {}", message.size());
+    }
+    //补充datachannel指令处理函数
 }
 
-void WebRTCServer::HandleClose() {
-    LOG_INFO("WebRTC DataChannel closed");
+void api::infra::MediaStream::close() {
+    if (!m_track) return;
+    try {
+        m_track->close();
+    }catch (const std::exception &e) {
+        LOG_ERROR("MediaStream close failed: %s", e.what());
+    }
+    m_started = false;
+    m_paused = false;
+    LOG_INFO("MediaStream closed");
 }
 
-void WebRTCServer::HandleMessage(const std::string &message, bool isBinary) {
-
+void api::infra::MediaStream::start() {
+    if (!m_track) {
+        return;
+    }
+    m_started = true;
+    m_paused = false;
+    LOG_INFO("MediaStream started, mid=%s", m_track->mid().c_str());
 }
 
-void WebRTCServer::HandleError(const std::string &error) {
+void api::infra::MediaStream::pause() {
+    m_paused = false;
+}
 
+void api::infra::MediaStream::resume() {
+    m_paused = true;
+}
+
+std::string api::infra::MediaStream::GetStreamInfo() {
+    return m_track ->description();
+}
+
+bool api::infra::MediaStream::IsOpen() const {
+    return m_track -> isOpen();
+}
+
+bool api::infra::MediaStream::IsPaused() const {
+    return m_track -> isClosed();
 }

@@ -185,7 +185,7 @@ void TcpCameraChannel::ProcessLine(const std::string& line) {
 }
 
 void TcpCameraChannel::StoreFrame(std::vector<unsigned char>&& data) {
-    frameQueue_.Add(CTL::ByteArray(std::move(data))); // 只保留最新帧，队列有上限
+    frameQueue_.Add(CTL::ByteArray(data)); // 只保留最新帧，队列有上限
 }
 
 void TcpCameraChannel::StorePhoto(std::vector<unsigned char>&& data) {
