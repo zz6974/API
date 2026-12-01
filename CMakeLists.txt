@@ -19,7 +19,8 @@ add_subdirectory(CC_SDK) # 先构建 SDK，其导出的 CC_API 目标被各层�
 include(FetchContent)
 set(NO_EXAMPLES ON CACHE BOOL "" FORCE)
 set(NO_TESTS    ON CACHE BOOL "" FORCE)
-set(NO_MEDIA    ON CACHE BOOL "" FORCE)   # 跳过 libsrtp，不再找 OpenSSL
+set(NO_MEDIA    OFF CACHE BOOL "" FORCE)   # 启用媒体：RTC_ENABLE_MEDIA=1（H264 打包依赖）
+set(ENABLE_OPENSSL OFF CACHE BOOL "" FORCE) # libsrtp 先用内置 cipher，避开系统 OpenSSL 查找
 FetchContent_Declare(libdatachannel
     SOURCE_DIR     ${CMAKE_SOURCE_DIR}/Enviroment/libdatachannel
     DOWNLOAD_COMMAND "")
@@ -126,8 +127,12 @@ add_executable(API
     src/api/AppContext.cpp
         src/api/web/controller/StaticController.cpp
         include/api/web/controller/StaticController.h
-        src/api/web/WebRTC/WebRTC.cpp
-        src/api/web/WebRTC/WebRTC.h
+        src/api/infra/net/WebRTC.cpp
+        include/api/infra/net/WebRTC.h
+        src/api/infra/net/WebRTCSessionManager.cpp
+        include/api/infra/net/WebRTCSessionManager.h
+        src/api/infra/net/WebrtcSession.cpp
+        include/api/infra/net/WebrtcSession.h
 )
 target_include_directories(API PUBLIC
     ${API_INC_DIR}
