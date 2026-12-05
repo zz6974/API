@@ -4,178 +4,216 @@
 #include "nlohmann/json.hpp"
 #include <rtc/rtppacketizationconfig.hpp>
 
-auto api::infra::WebRTCServer::Run() -> void {
-    if (!m_Running) {return;}
-    m_thread = std::thread([this]() {
-        web_server.Running();});
-}
-
-void api::infra::WebRTCServer::Stop() {
-    m_Running = false;
-    m_thread.join();
-}
-
-std::shared_ptr<rtc::PeerConnection> api::infra::WebRTCServer::onPeerchannel() {
-    return m_pc;
-}
-
-bool api::infra::WebRTCServer::InitWebSocket(std::string &ip, int port) {
-    bool f = web_server.Init(ip , port);
-    if (!f) {
-        LOG_ERROR("Failed to init WebSocket server");
+bool api::infra::WebSocketTransport::init(const std::string &ip, int port) {
+    if (!m_webSocket.Init(ip , port)) {
+        LOG_ERROR("Failed to init websocket server");
+        return false;
     }
-    CTL::WSBind bind;
-    bind.URL = "/webrtc";
-    bind.OnOpenFun = [this](CTL::WebClient& client) {
-        m_ClientId = client.GetID();
-        LOG_INFO("WebSocket opened");
-    };
-    bind.OnCloseFun = [this](CTL::WebClient& client) {
-        m_ClientId = -1;
-        LOG_INFO("WebSocket closed");
-    };
-    bind.OnErrorFun = [this](CTL::WebClient& client) { LOG_INFO("WebSocket error"); };
-    bind.OnMessageFun = [this](CTL::WebClient& client) {
+    m_bind.URL = "/ws";
+    m_bind.OnOpenFun = [this](CTL::WebClient& client) {
+        LOG_INFO("WebSocket opened:{}" , client.GetID()); };
+    m_bind.OnCloseFun = [this](CTL::WebClient& client) { LOG_INFO("WebSocket closed:{}" , client.GetID()); };
+    m_bind.OnErrorFun = [this](CTL::WebClient& client) { LOG_INFO("WebSocket error:{}" , client.GetID()); };
+    m_bind.OnMessageFun = [this](CTL::WebClient& client) {
         auto buffer = client.GetBuffer();
         const std::string json(buffer.begin() , buffer.end());
         try {
             const auto obj = nlohmann::json::parse(json);
-            const std::string type = obj["type"];
+            const std::string type = obj.value("type", "");
             if (type == "offer" || type == "answer") {
-                SetRemoteDescription(obj.value("sdp", ""));
-            }else if (type == "candidate") {
-                AddRemoteCandidate(obj.value("candidate", ""));
+                if (m_onSignal) m_onSignal(client.GetID(), type, obj.value("sdp", ""));
+            } else if (type == "candidate") {
+                if (m_onSignal) m_onSignal(client.GetID(), type, obj.value("candidate", ""));
             }
-        } catch (const std::exception &e) {
+        } catch (const std::exception& e){
             LOG_ERROR("WebSocket message parse failed: {}", e.what());
-        };
-    };
-    web_server.InitBind(bind);
-    m_Running = f;
-    return f;
+        }
+};
+    m_webSocket.InitBind(m_bind);
+    return true;
 }
 
-void api::infra::WebRTCServer::SetRemoteDescription(const std::string &sdp) {
-    if (!m_pc) {
-        LOG_ERROR("PeerConnection not initialized");
-        return;
-    }
-    try {
-        m_pc->setRemoteDescription(sdp);   //SDP
-    } catch (const std::exception &e) {
-        LOG_ERROR("setRemoteDescription failed: {}", e.what());
-    }
+void api::infra::WebSocketTransport::Run() {
+    if (!m_running) return;
+    m_thread = std::thread([this]() {
+        m_webSocket.Running();
+    });
 }
 
-void api::infra::WebRTCServer::AddRemoteCandidate(const std::string &candidate) {
-    if (!m_pc) {
-        LOG_ERROR("PeerConnection not initialized");
-        return;
-    }
-    try {
-        m_pc->addRemoteCandidate(candidate);   //ICE
-    } catch (const std::exception &e) {
-        LOG_ERROR("addRemoteCandidate failed: {}", e.what());
-    }
+void api::infra::WebSocketTransport::Stop() {
+    m_running = false;
+    m_thread.join();
 }
 
-bool api::infra::WebRTCServer::SendSignal(const std::string &json) {
-    auto *client = web_server.getClient(m_ClientId);
+bool api::infra::WebSocketTransport::SendSignal(SOCKET clientId, const std::string &json) {
+    auto client = m_webSocket.getClient(clientId);
     if (!client) {
-        LOG_WARN("no client connected");
+        LOG_ERROR("Client not found");
         return false;
     }
     return client->SendText(json.c_str());
 }
 
-bool api::infra::WebRTCServer::SendText(const std::string &text) {
-    if (!m_dc || !m_dc->isOpen()) {
-        LOG_WARN("DataChannel not open");
-        return false;
-    }
-    try {
-        m_dc->send(text);
-        return true;
-    } catch (const std::exception &e) {
-        LOG_ERROR("SendText failed: {}", e.what());
-        return false;
-    }
+void api::infra::WebSocketTransport::SetOnSignal(onSignalFunc func) {
+    m_onSignal = std::move(func);
 }
 
-bool api::infra::WebRTCServer::SendBinary(const void *data, size_t size) {
-    if (!m_dc || !m_dc->isOpen()) {
-        LOG_WARN("DataChannel not open");
-        return false;
-    }
-    if (!data || size == 0) {
-        return false;
-    }
-    try {
-        const auto *bytes = static_cast<const std::byte *>(data);
-        m_dc->send(rtc::binary(bytes, bytes + size));
-        return true;
-    } catch (const std::exception &e) {
-        LOG_ERROR("SendBinary failed: {}", e.what());
-        return false;
-    }
+void api::infra::WebSocketTransport::SetOnClose(onCloseFunc func) {
+    m_onClose = std::move(func);
 }
 
-bool api::infra::WebRTCServer::SetupDatachannel() {
-    if (!m_dc) return false ;
-    m_dc->onOpen([this]()  { LOG_INFO("WebRTC DataChannel opened"); });
-    m_dc->onClosed([this]() { LOG_INFO("WebRTC DataChannel closed"); });
-    m_dc->onMessage([this](rtc::message_variant data) {
-        if (std::holds_alternative<std::string>(data)) {
-            HandleMessage(std::get<std::string>(data), false);
-        } else {
-            const auto &bin = std::get<rtc::binary>(data);
-            HandleMessage(std::string(reinterpret_cast<const char *>(bin.data()), bin.size()), true);
-        }
-    });
-
-    return true;
+void api::infra::WebSocketTransport::SetOnOpen(onOpenFunc func) {
+    m_onOpen = std::move(func);
 }
 
-bool api::infra::WebRTCServer::SetupPeerConnection() {
+api::infra::WebRTCConnection::~WebRTCConnection() {
+    Close();
+}
+
+bool api::infra::WebRTCConnection::SetupPeerConnect() {
     rtc::Configuration config;
     config.iceServers.emplace_back("stun:stun.l.google.com:19302");
-    m_pc = std::make_shared<rtc::PeerConnection>(config);
+    m_peerConnection = std::make_shared<rtc::PeerConnection>(config);
 
-    // 导出 1:本地 SDP → JSON → WebSocket → 浏览器
-    m_pc->onLocalDescription([this](const rtc::Description &description) {
+    m_peerConnection->onLocalDescription([this](const rtc::Description& description) {
         nlohmann::json msg;
         msg["type"] = description.type() == rtc::Description::Type::Offer ? "offer" : "answer";
         msg["sdp"] = std::string(description);
-        m_Type = description.type();
-        SendSignal(msg.dump());
+        if (m_onSignal) m_onSignal(msg.dump());
     });
 
-    // 导出 2:本地候选 → JSON → WebSocket → 浏览器
-    m_pc->onLocalCandidate([this](const rtc::Candidate &candidate) {
+    m_peerConnection->onLocalCandidate([this](const rtc::Candidate& candidate) {
         nlohmann::json msg;
         msg["type"] = "candidate";
         msg["candidate"] = std::string(candidate);
         msg["mid"] = candidate.mid();
-        SendSignal(msg.dump());
+        if (m_onSignal) m_onSignal(msg.dump());
     });
 
-    m_dc = m_pc->createDataChannel("data");
-    SetupDatachannel(); //注册
-
-    m_pc->setLocalDescription(m_Type);
-    m_pc -> onStateChange([this](rtc::PeerConnection::State state) {
-        if (state == rtc::PeerConnection::State::Connected) {
-            start();
+    m_peerConnection->onStateChange([this](rtc::PeerConnection::State state) {
+        if (state == rtc::PeerConnection::State::Connected && m_onConnected) {
+            m_onConnected();
         }
     });
+    return m_peerConnection != nullptr;
+}
+
+bool api::infra::WebRTCConnection::SetupVideoTrack(uint32_t ssrc) {
+    if (!m_peerConnection) {
+        LOG_ERROR("Peer connection not found");
+        return false;
+    }
+    rtc::Description::Video video;
+    video.addH264Codec(96);
+    video.addSSRC(ssrc, "video");
+    m_videoStream= std::make_shared<VideoStream>(m_peerConnection -> addTrack(static_cast<rtc::Description::Media>(video)));
+    m_videoStream -> SetupPacketizer(ssrc , "video" , 96);
+    return m_videoStream != nullptr;
+}
+
+bool api::infra::WebRTCConnection::SetupAudioTrack(uint32_t ssrc) {
+    if (!m_peerConnection) {
+        LOG_ERROR("SetupAudioTrack failed: PeerConnection not initialized");
+        return false;
+    }
+    rtc::Description::Audio audio;
+    audio.addOpusCodec(111);
+    audio.addSSRC(ssrc, "audio-send");
+    m_audioStream = std::make_shared<AudioStream>(m_peerConnection->addTrack(audio));
+    m_audioStream->SetupPacketizer(ssrc, "audio-send", 111);
+    return m_audioStream != nullptr;
+}
+
+bool api::infra::WebRTCConnection::SetupDataChannel(const std::string& label) {
+    if (!m_peerConnection) {
+        LOG_ERROR("SetupDataChannel failed: PeerConnection not initialized");
+        return false;
+    }
+    m_dataChannel = m_peerConnection->createDataChannel(label);
+    if (!m_dataChannel) {
+        return false;
+    }
+    DataChannel dataChannel(m_dataChannel);
+    dataChannel.SetupCallbacks(m_onMessage,
+                               [this]() {},
+                               [this]() {});
     return true;
 }
 
-void api::infra::WebRTCServer::HandleMessage(const std::string &message, bool isBinary) {
-    if (isBinary) {
-        LOG_INFO("Received binary message of size {}", message.size());
+void api::infra::WebRTCConnection::SendText(const std::string &text) {
+    if (!m_dataChannel || !m_dataChannel->isOpen()) {
+        LOG_ERROR("DataChannel not open");
+    };
+    try {
+        m_dataChannel -> send(text);
     }
-    //补充datachannel指令处理函数
+    catch (const std::exception &e) {
+        LOG_ERROR("DataChannel send failed: %s", e.what());
+    }
+}
+
+void api::infra::WebRTCConnection::SendBinary(const void *data, size_t size) {
+    if (!m_dataChannel || !m_dataChannel->isOpen()) {
+        LOG_ERROR("DataChannel not open");
+    };
+    try {
+        m_dataChannel -> send(rtc::binary(static_cast<const std::byte*>(data), static_cast<const std::byte*>(data) + size));
+    }
+    catch (const std::exception &e) {
+        LOG_ERROR("DataChannel send failed: %s", e.what());
+    }
+}
+
+void api::infra::WebRTCConnection::SetRemoteDescription(const std::string &sdp) {
+    if (!m_peerConnection) {
+        LOG_ERROR("PeerConnection not initialized");
+    }
+    try {
+        m_peerConnection -> setRemoteDescription(rtc::Description(sdp));
+    }
+    catch (const std::exception &e) {
+        LOG_ERROR("PeerConnection setRemoteDescription failed: %s", e.what());
+    }
+}
+
+void api::infra::WebRTCConnection::AddRemoteCandidate(const std::string &candidate) {
+    if (!m_peerConnection) {
+        LOG_ERROR("PeerConnection not initialized");
+    }
+    try {
+        m_peerConnection -> addRemoteCandidate(rtc::Candidate(candidate));
+    }
+    catch (const std::exception &e) {
+        LOG_ERROR("PeerConnection addRemoteCandidate failed: %s", e.what());
+    }
+}
+
+bool api::infra::WebRTCConnection::IsDataChannelOpen() const {
+    return m_dataChannel->isOpen();
+}
+
+bool api::infra::WebRTCConnection::IsOpen() const {
+    return m_running;
+}
+
+void api::infra::WebRTCConnection::SetOnSignal(onSignalFunc func) {
+    m_onSignal = std::move(func);
+}
+
+void api::infra::WebRTCConnection::SetOnMessage(onMessageFunc func) {
+    m_onMessage = std::move(func);
+}
+
+void api::infra::WebRTCConnection::SetOnConnected(onConnectedFunc func) {
+    m_onConnected = std::move(func);
+}
+
+void api::infra::WebRTCConnection::Close() {
+    m_running = false;
+    if (m_videoStream) m_videoStream->close();
+    if (m_audioStream) m_audioStream->close();
+    if (m_dataChannel) m_dataChannel->close();
+    if (m_peerConnection) m_peerConnection->close();
 }
 
 void api::infra::MediaStream::close() {
@@ -207,6 +245,18 @@ void api::infra::MediaStream::resume() {
     m_paused = true;
 }
 
+bool api::infra::MediaStream::send(const rtc::binary &data) {
+    if (!m_track || !m_track->isOpen() || m_paused) {
+        return false;
+    }
+    try {
+        return m_track->send(data);
+    } catch (const std::exception& e) {
+        LOG_ERROR("MediaStream send failed: %s", e.what());
+        return false;
+    }
+}
+
 std::string api::infra::MediaStream::GetStreamInfo() {
     return m_track ->description();
 }
@@ -217,4 +267,45 @@ bool api::infra::MediaStream::IsOpen() const {
 
 bool api::infra::MediaStream::IsPaused() const {
     return m_track -> isClosed();
+}
+
+
+void api::infra::DataChannel::SetupCallbacks(std::function<void(const std::vector<char> &, bool)> onMessage,
+    std::function<void()> onOpen, std::function<void()> onClose) {
+    if (!m_channel) return;
+
+    m_channel->onOpen([onOpen = std::move(onOpen)]() {
+        LOG_INFO("DataChannel opened");
+        if (onOpen) onOpen();
+    });
+    m_channel->onClosed([onClose = std::move(onClose)]() {
+        LOG_INFO("DataChannel closed");
+        if (onClose) onClose();
+    });
+    m_channel->onMessage([onMessage = std::move(onMessage)](rtc::message_variant data) {
+        std::vector<char> message;
+        bool isBinary = false;
+        if (std::holds_alternative<std::string>(data)) {
+            const auto& text = std::get<std::string>(data);
+            message.assign(text.begin(), text.end());
+        } else {
+            const auto& bin = std::get<rtc::binary>(data);
+            message.assign(reinterpret_cast<const char*>(bin.data()),
+                           reinterpret_cast<const char*>(bin.data()) + bin.size());
+            isBinary = true;
+        }
+        if (onMessage) onMessage(message, isBinary);
+    });
+}
+
+bool api::infra::DataChannel::SendText(const std::string &text) {
+    return m_channel -> send(text);
+}
+
+bool api::infra::DataChannel::SendBinary(const void *data, size_t size) {
+    return m_channel -> send(rtc::binary(static_cast<const std::byte*>(data), static_cast<const std::byte*>(data) + size));
+}
+
+bool api::infra::DataChannel::IsOpen() const {
+    return m_channel -> isOpen();
 }

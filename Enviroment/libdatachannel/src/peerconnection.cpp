@@ -276,7 +276,7 @@ void PeerConnection::setRemoteDescription(Description description) {
 	}
 }
 
-void PeerConnection::addRemoteCandidate(Candidate candidate) {
+void PeerConnection::addRemoteCandidate(Candidate candidate ) {
 	std::unique_lock signalingLock(impl()->signalingMutex);
 	PLOG_VERBOSE << "Adding remote candidate: " << string(candidate);
 	impl()->processRemoteCandidate(std::move(candidate));

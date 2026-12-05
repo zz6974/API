@@ -10,6 +10,13 @@
 #include "rtc/peerconnection.hpp"
 
 namespace api::infra {
+
+    enum class SignalingState {
+        Offering,    // 本端已发 Offer，等待 Answer
+        Answering,   // 本端已发 Answer，等待连接
+        Connected,   // 连接已建立，可以传输数据
+        Closed       // 会话已关闭
+    }; // 会话的状态
 class WebRTCSession {
 public:
     using SignalSender = std::function<void(const std::string&)>;
@@ -19,51 +26,68 @@ public:
      * @param videoSsrc / audioSsrc 由 Manager 分配，保证跨会话唯一
      * @param sender     信令出口：会话产生 SDP/候选时回调它，由 Manager 负责发 WS
      */
-    WebRTCSession(SOCKET clientId, std::string SDP,
+    WebRTCSession(SOCKET clientId, std::string SDP, std::optional<uint32_t> videoSsrc,
+                  std::optional<uint32_t> audioSsrc,
                   SignalSender sender);
     ~WebRTCSession();
 
     void start();
 
+    void markOffering();
+    void markAnswering();
+    void markConnected();
+    void markClosed ();
+
+    bool SendDataText(std::string &text);
+    bool SendDataBinary(const std::vector<char>& data , size_t size);
+    void SetDataChannel(std::function<void(const std::vector<char>&, bool)> onMessage);
+
+    SignalingState GetSignalingState();
     void OnRemoteSdp(const std::string& sdp);
     void OnRemoteCandidate(const std::string& candidate, const std::string& mid);
     void Watch(std::shared_ptr<app::ICameraChannel> channel);
     void Close();
     SOCKET ClientId() const;
     bool IsOpen() const;
+    void StartMedia();
+    void StopMedia();
 
 private:
-    bool SetupPeerConnection();
-    bool SetupDataChannel();
-    bool SetupVideoTrack();
-    bool SetupAudioTrack();
-
-    int Frame(int _cpp_par_);
-
-    void VideoLoop();
-    void AudioLoop();
-
     SOCKET clientId_;
-    uint32_t videoSsrc_, audioSsrc_;
+    std::optional<uint32_t> videoSsrc_, audioSsrc_;
     SignalSender signalSender_;
-
-    std::shared_ptr<rtc::PeerConnection> pc_;
-    std::shared_ptr<rtc::DataChannel> dc_;
-    int TrackType; //   1: video, 2: audio
-    std::shared_ptr<VideoStream> video_;
-    std::shared_ptr<AudioStream> audio_;
-
-    void Frame(std::vector<byte> data, rtc::FrameInfo info);
+    SignalingState state_;
+    std::mutex mu_;
 
     std::shared_ptr<app::ICameraChannel> channel_;
+    std::shared_ptr<WebRTCConnection> connection_;
     std::thread streamThread_;
     std::atomic<bool> streaming_{false};
     std::atomic<bool> closed_{false};
-    CTL::Queue<CTL::ByteArray> frameQueue_;
-    CTL::Queue<CTL::ByteArray> audioQueue_;
 };
 
 } // namespace api::infra
 
 
 #endif //API_WEBRTCSESSION_H
+
+//// 传输层: 全局一个
+// api::infra::WebSocketTransport transport;
+// transport.Init(ip, port);
+// transport.SetOnSignal([](SOCKET clientId, const std::string& type, const std::string& payload) {
+//     // 信令到达: 查表建/找连接, 转发给对应 connection
+// });
+// transport.Run();
+//
+// // 连接层: 每浏览器一个
+// auto conn = std::make_shared<api::infra::WebRTCConnection>();
+// conn->SetupPeerConnection();
+// conn->SetOnSignal([&transport, clientId](const std::string& json) {
+//     transport.SendSignal(clientId, json);          // 本地 SDP/候选写回 WS
+// });
+// conn->SetOnMessage([](const std::vector<char>& msg, bool isBinary) {
+//     // ★ datachannel 业务代码写这里: 解析指令、调用例、SendText 回传
+// });
+// conn->SetupVideoTrack(videoSsrc);
+// conn->SetupAudioTrack(audioSsrc);
+// conn->SetupDataChannel();
