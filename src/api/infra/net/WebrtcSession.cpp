@@ -1,27 +1,29 @@
-//
-// Created by ZhuanZ（无密码） on 2026/11/27.
-//
-
-
 #include "api/infra/net/WebrtcSession.h"
-
 #include "api/common/Logger.h"
 
 using namespace api::infra;
-
 #define SD_H264_RATE 25 // 25fps 普通视频帧率
 
 WebRTCSession::WebRTCSession(SOCKET clientId, std::string SDP,
+                             std::optional<uint32_t> videoSsrc,
+                             std::optional<uint32_t> audioSsrc,
                              SignalSender sender)
-    : clientId_(clientId), signalSender_(std::move(sender)) {
-    if (!SetupPeerConnection()) {
-        LOG_ERROR("WebRTCSession: SetupPeerConnection failed");
+    : clientId_(clientId),
+      videoSsrc_(videoSsrc), audioSsrc_(audioSsrc),
+      signalSender_(std::move(sender)),
+      connection_(std::make_shared<WebRTCConnection>()) {
+    if (!connection_->SetupPeerConnect()) {
+        LOG_ERROR("WebRTCSession: SetupPeerConnect failed");
         return;
     }
-    pc_->setRemoteDescription(SDP);
-    SetupDataChannel();
-    SetupVideoTrack();
-    SetupAudioTrack();
+    connection_->SetOnSignal([this](const std::string& json) { signalSender_(json); });
+    connection_->SetOnConnected([this]() { markConnected(); });
+
+    if (videoSsrc_) connection_->SetupVideoTrack(*videoSsrc_);
+    if (audioSsrc_) connection_->SetupAudioTrack(*audioSsrc_);
+
+    connection_->SetupDataChannel("control");
+    connection_->SetRemoteDescription(SDP);
 }
 
 WebRTCSession::~WebRTCSession() {
@@ -30,16 +32,40 @@ WebRTCSession::~WebRTCSession() {
 
 void WebRTCSession::start() {
     streaming_ = true;
-    if (video_) streamThread_ = std::thread([this]() { VideoLoop(); });
-    if (audio_) streamThread_ = std::thread([this]() { AudioLoop(); });
+}
+
+void WebRTCSession::markOffering() {
+    std::lock_guard<std::mutex> lock(mu_);
+    state_ = SignalingState::Offering;
+}
+
+void WebRTCSession::markAnswering() {
+    std::lock_guard<std::mutex> lock(mu_);
+    state_ = SignalingState::Answering;
+}
+
+void WebRTCSession::markConnected() {
+    std::lock_guard<std::mutex> lock(mu_);
+    state_ = SignalingState::Connected;
+}
+
+
+void WebRTCSession::markClosed() {
+    std::lock_guard<std::mutex> lock(mu_);
+    state_ = SignalingState::Closed;
+}
+
+SignalingState WebRTCSession::GetSignalingState() {
+    std::lock_guard<std::mutex> lock(mu_);
+    return state_;
 }
 
 void WebRTCSession::Close() {
     if (closed_.exchange(true)) {
         return;
     }
-    if (pc_) {
-        pc_->close();
+    if (connection_) {
+        connection_->Close();
     }
 }
 
@@ -48,18 +74,18 @@ SOCKET WebRTCSession::ClientId() const {
 }
 
 void WebRTCSession::OnRemoteSdp(const std::string& sdp) {
-    if (!pc_) {
+    if (!connection_) {
         return;
     }
-    pc_->setRemoteDescription(sdp);
+    connection_->SetRemoteDescription(sdp);
 }
 
 void WebRTCSession::OnRemoteCandidate(const std::string& candidate,
                                       const std::string& mid) {
-    if (!pc_) {
+    if (!connection_) {
         return;
     }
-    pc_->addRemoteCandidate(candidate);
+    connection_->AddRemoteCandidate(rtc::Candidate(candidate , mid));
 }
 
 void WebRTCSession::Watch(std::shared_ptr<app::ICameraChannel> channel) {
@@ -70,74 +96,10 @@ void WebRTCSession::Watch(std::shared_ptr<app::ICameraChannel> channel) {
     if (streaming_.exchange(true)) {
         return;
     }
-    streamThread_ = std::thread([this]() { VideoLoop(); });
-}
-
-void WebRTCSession::VideoLoop() {
-    static constexpr auto interval = std::chrono::milliseconds(1000 / SD_H264_RATE);
-    auto nextTick = std::chrono::steady_clock::now();
-    while (!closed_) {
-        auto frame = channel_->GetLatestFrame();
-        if (!frame.empty()) {
-            frameQueue_.Add(CTL::ByteArray(frame.data(), frame.size()));
-        }
-        nextTick += interval;
-        std::this_thread::sleep_until(nextTick);
-    }
-}
-
-void WebRTCSession::AudioLoop() {
-    static constexpr auto interval = std::chrono::milliseconds(20);
-    auto nextTick = std::chrono::steady_clock::now();
-    while (!closed_) {
-        auto frame = audioQueue_.Poll();
-        if (frame) {
-            //处理音频
-        }
-        nextTick += interval;
-        std::this_thread::sleep_until(nextTick);
-    }
-
-}
-
-bool WebRTCSession::SetupPeerConnection() {
-    rtc::Configuration config;
-    config.iceServers.emplace_back("stun:stun.l.google.com:19302");
-    pc_ = std::make_shared<rtc::PeerConnection>(config);
-    return pc_ != nullptr;
-}
-
-bool WebRTCSession::SetupDataChannel() {
-    if (!pc_) {
-        return false;
-    }
-    dc_ = pc_->createDataChannel("control");
-    return dc_ != nullptr;
-}
-
-bool WebRTCSession::SetupVideoTrack() {
-    if (!pc_) {
-        return false;
-    }
-    rtc::Description::Video video;
-    video.addH264Codec(96);
-    video.addSSRC(videoSsrc_, "stream-send");
-    video_ = std::make_shared<VideoStream>(pc_->addTrack(video));
-    return video_ != nullptr;
-}
-
-bool WebRTCSession::SetupAudioTrack() {
-    if (!pc_) {
-        return false;
-    }
-    rtc::Description::Audio audio;
-    audio.addOpusCodec(111);
-    audio.addSSRC(audioSsrc_, "stream-send");
-    audio_ = std::make_shared<AudioStream>(pc_->addTrack(audio));
-    audio_->SetupReceiver(audioQueue_);
-    return audio_ != nullptr;
 }
 
 bool WebRTCSession::IsOpen() const {
     return !closed_;
 }
+
+
