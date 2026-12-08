@@ -1,8 +1,10 @@
 #ifndef API_IQUEUE_H
 #define API_IQUEUE_H
+
+#include <deque>
 #include <mutex>
-#include <string>
-#include <queue>
+#include <utility>
+#include "api/common/Result.h"
 
 namespace api::app
 {
@@ -11,34 +13,56 @@ namespace api::app
     {
     public:
         void Add(const T& item) {
-            mutex_.lock();
+            std::lock_guard<std::mutex> lock(mutex_);
             queue_.push_back(item);
-            mutex_.unlock();
-        };
+        }
+
         void AddFirst(const T& item) {
-            mutex_.lock();
+            std::lock_guard<std::mutex> lock(mutex_);
             queue_.push_front(item);
-            mutex_.unlock();
-        };
-        void Poll(const T& item) {
-            mutex_.lock();
+        }
+
+        /**
+         * @brief 拿取队首元素并出队
+         * @return 成功携带队首元素；队空时返回 kNotFound 失败
+         */
+        common::Result<T> Poll() {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (queue_.empty()) {
+                return common::Result<T>::Fail(common::ErrorCode::kNotFound, "queue empty");
+            }
+            T item = std::move(queue_.front());
             queue_.pop_front();
-            mutex_.unlock();
-        };
-        void PollBack(const T& item) {
-            mutex_.lock();
+            return common::Result<T>::Ok(std::move(item));
+        }
+
+        /**
+         * @brief 拿取队尾元素并出队
+         * @return 成功携带队尾元素；队空时返回 kNotFound 失败
+         */
+        common::Result<T> PollBack() {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (queue_.empty()) {
+                return common::Result<T>::Fail(common::ErrorCode::kNotFound, "queue empty");
+            }
+            T item = std::move(queue_.back());
             queue_.pop_back();
-            mutex_.unlock();
-        };
-        bool IsEmpty() {
+            return common::Result<T>::Ok(std::move(item));
+        }
+
+        bool IsEmpty() const {
+            std::lock_guard<std::mutex> lock(mutex_);
             return queue_.empty();
-        };
-        int Size() {
-            return queue_.size();
-        };
+        }
+
+        int Size() const {
+            std::lock_guard<std::mutex> lock(mutex_);
+            return static_cast<int>(queue_.size());
+        }
+
     private:
-        std::mutex mutex_;
-        std::queue<T> queue_;
+        mutable std::mutex mutex_;
+        std::deque<T> queue_;
     };
 }
 

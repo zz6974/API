@@ -1,5 +1,4 @@
 #include "../../../../include/api/infra/net/WebRTC.h"
-#include "../../../../Enviroment/libdatachannel/deps/plog/include/plog/Log.h"
 #include "api/common/Logger.h"
 #include "nlohmann/json.hpp"
 #include <rtc/rtppacketizationconfig.hpp>
@@ -125,27 +124,36 @@ bool api::infra::WebRTCConnection::SetupAudioTrack(uint32_t ssrc) {
 }
 
 bool api::infra::WebRTCConnection::SetupDataChannel(const std::string& label) {
-    if (!m_peerConnection) {
+      if (!m_peerConnection) {
         LOG_ERROR("SetupDataChannel failed: PeerConnection not initialized");
         return false;
     }
-    m_dataChannel = m_peerConnection->createDataChannel(label);
-    if (!m_dataChannel) {
+    auto channel = m_peerConnection->createDataChannel(label);
+    if (!channel) {
         return false;
     }
-    DataChannel dataChannel(m_dataChannel);
-    dataChannel.SetupCallbacks(m_onMessage,
-                               [this]() {},
-                               [this]() {});
+    m_dataChannel = std::make_shared<DataChannel>(channel);
+    m_dataChannel->SetupCallbacks(
+        [this](const std::vector<char>& message, bool isBinary) {
+            if (m_onMessage) m_onMessage(message, isBinary);
+        },
+        [this]() {
+            LOG_INFO("DataChannel opened");
+            m_running = true;
+        },
+        [this]() {
+            LOG_INFO("DataChannel closed");
+            m_running = false;
+        });
     return true;
 }
 
 void api::infra::WebRTCConnection::SendText(const std::string &text) {
-    if (!m_dataChannel || !m_dataChannel->isOpen()) {
+    if (!m_dataChannel || !m_dataChannel->IsOpen()) {
         LOG_ERROR("DataChannel not open");
     };
     try {
-        m_dataChannel -> send(text);
+        m_dataChannel -> SendText(text);
     }
     catch (const std::exception &e) {
         LOG_ERROR("DataChannel send failed: %s", e.what());
@@ -153,11 +161,11 @@ void api::infra::WebRTCConnection::SendText(const std::string &text) {
 }
 
 void api::infra::WebRTCConnection::SendBinary(const void *data, size_t size) {
-    if (!m_dataChannel || !m_dataChannel->isOpen()) {
+    if (!m_dataChannel || !m_dataChannel->IsOpen()) {
         LOG_ERROR("DataChannel not open");
     };
     try {
-        m_dataChannel -> send(rtc::binary(static_cast<const std::byte*>(data), static_cast<const std::byte*>(data) + size));
+        m_dataChannel -> SendBinary(data ,size);
     }
     catch (const std::exception &e) {
         LOG_ERROR("DataChannel send failed: %s", e.what());
@@ -189,7 +197,7 @@ void api::infra::WebRTCConnection::AddRemoteCandidate(const std::string &candida
 }
 
 bool api::infra::WebRTCConnection::IsDataChannelOpen() const {
-    return m_dataChannel->isOpen();
+    return m_dataChannel->IsOpen();
 }
 
 bool api::infra::WebRTCConnection::IsOpen() const {
@@ -269,9 +277,78 @@ bool api::infra::MediaStream::IsPaused() const {
     return m_track -> isClosed();
 }
 
+void api::infra::MediaStream::PumpLoop() {
+    if (m_started) {
+
+    }
+}
+
+api::common::Result<CTL::ByteArray> api::infra::VideoStream::GetQueueVideoFrame() {
+    std::lock_guard<std::mutex> lock(video_mu);
+    return video_queue.Poll();
+}
+
+void api::infra::VideoStream::GetLastVideoFrame() {
+    std::lock_guard<std::mutex> lock(video_mu);
+    m_track -> onFrame([this](const rtc::binary& frame,rtc::FrameInfo) {
+       std::lock_guard<std::mutex> lock(video_mu);
+        video_queue.Add(CTL::ByteArray(frame.data() , frame.size()));
+    });
+}
+
+void api::infra::VideoStream::scheduleNext() {
+    auto now = std::chrono::steady_clock::now();
+    V_nextDue += V_interval;
+    if (now - V_nextDue > V_interval) V_nextDue = now + V_interval;
+    auto delay = std::chrono::duration_cast<std::chrono::milliseconds>(V_nextDue - now);
+    std::weak_ptr<VideoStream> weak = std::dynamic_pointer_cast<VideoStream>(shared_from_this());
+    thread_pool_->scheduleAfter(delay , [weak] {
+        if (auto self = weak.lock(); self && self -> IsRunning()) {
+            self -> GetLastVideoFrame();
+            self -> scheduleNext();
+        }
+    }
+    );
+}
+
+void api::infra::VideoStream::PumpLoop() {
+    MediaStream::PumpLoop();
+}
+
+api::common::Result<CTL::ByteArray> api::infra::AudioStream::GetQueueAudioFrame() {
+    std::lock_guard<std::mutex> lock(audio_mu);
+    return audio_queue.Poll();
+}
+
+void api::infra::AudioStream::GetLastAudioFrame() {
+    std::lock_guard<std::mutex> lock(audio_mu);
+    m_track -> onFrame([this](const rtc::binary& frame,rtc::FrameInfo) {
+       std::lock_guard<std::mutex> lock(audio_mu);
+        audio_queue.Add(CTL::ByteArray(frame.data() , frame.size()));
+    });
+}
+// 时间推进逻辑：固定速率执行，确保音频帧的及时获取和处理，避免帧丢失和延迟
+// now 记录现在时间 ， nextDue 记录下次执行时间，interval 记录时间间隔
+void api::infra::AudioStream::scheduleNext() {
+    auto now = std::chrono::steady_clock::now();
+    A_nextDue += A_interval;
+    if (now - A_nextDue > A_interval) A_nextDue = now + A_interval;
+    auto delay = std::chrono::duration_cast<std::chrono::milliseconds>(A_nextDue - now);
+    std::weak_ptr<AudioStream> weak = std::dynamic_pointer_cast<AudioStream>(shared_from_this());
+    thread_pool_->scheduleAfter(delay , [weak] {
+        if (auto self = weak.lock(); self && self -> IsRunning()) {
+            self -> GetLastAudioFrame();
+            self -> scheduleNext();
+        }
+    }
+    );
+}
+
+// bool api::infra::VideoStream::SetFrameRate(int fps) {
+// }
 
 void api::infra::DataChannel::SetupCallbacks(std::function<void(const std::vector<char> &, bool)> onMessage,
-    std::function<void()> onOpen, std::function<void()> onClose) {
+                                             std::function<void()> onOpen, std::function<void()> onClose) {
     if (!m_channel) return;
 
     m_channel->onOpen([onOpen = std::move(onOpen)]() {

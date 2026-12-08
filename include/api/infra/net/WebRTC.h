@@ -8,6 +8,8 @@
 #include "CCWebSocket.h"
 #include "basic/CCByteArray.h"
 #include "api/app/port/IQueue.h"
+#include "api/app/port/IThreadPool.h"
+#include "api/common/Result.h"
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -95,7 +97,7 @@ namespace api::infra {
         onConnectedFunc m_onConnected;
     };
 
-    class MediaStream {
+    class MediaStream : public std::enable_shared_from_this<MediaStream> {
     public:
         explicit MediaStream(const std::shared_ptr<rtc::Track> &track)
             : m_track(track) {}
@@ -117,12 +119,17 @@ namespace api::infra {
 
         [[nodiscard]] bool IsOpen() const;
         [[nodiscard]] bool IsPaused() const;
+        [[nodiscard]] bool IsRunning() const { return m_started; }
     protected:
         std::shared_ptr<rtc::Track> m_track;      ///< rtc 媒体通道句柄(供派生类做通道操作)
         virtual void PumpLoop();
+        std::shared_ptr<app::IThreadPool> thread_pool_;
     private:
         std::atomic<bool> m_started{false};    ///< 启动标志
         std::atomic<bool> m_paused{false};     ///< 暂停标志
+        std::thread m_thread;
+        std::condition_variable m_condition;
+        std::mutex m_mutex;
     };
 
     class VideoStream : public MediaStream {
@@ -137,14 +144,20 @@ namespace api::infra {
             m_track->setMediaHandler(std::make_shared<rtc::H264RtpPacketizer>(
                 rtc::NalUnit::Separator::Length, rtpConfig));
         }
-
+        common::Result<CTL::ByteArray> GetQueueVideoFrame();
+        void GetLastVideoFrame();
+        void scheduleNext();
         bool requestKeyframe() { return m_track ? m_track->requestKeyframe() : false; }
-        bool SetFrameRate(int fps);
+        // bool SetFrameRate(int fps);
     protected:
         void PumpLoop() override;
     private:
         rtc::Description::Video video;
-
+        CTL::ByteArray video_binary;
+        app::IQueue<CTL::ByteArray> video_queue;
+        std::mutex video_mu;
+        std::chrono::milliseconds V_interval;
+        std::chrono::time_point<std::chrono::steady_clock> V_nextDue;
     };
 
     class AudioStream : public MediaStream {
@@ -158,16 +171,25 @@ namespace api::infra {
                 ssrc, cname, payloadType, rtc::OpusRtpPacketizer::defaultClockRate);
             m_track->setMediaHandler(std::make_shared<rtc::OpusRtpPacketizer>(rtpConfig));
         }
+        /// 通道操作收进流内部:挂载 H264 RTP 打包器
         void SetupReceiver(CTL::Queue<CTL::ByteArray>& queue) {
             m_track->onFrame([&queue](rtc::binary data, rtc::FrameInfo /*info*/) {
                 queue.Add(CTL::ByteArray(data.data(), data.size()));
             });
         }
+        common::Result<CTL::ByteArray> GetQueueAudioFrame();
+        void GetLastAudioFrame();
+        void scheduleNext();
         bool PushFrame(const void* data, size_t size);
     protected:
         void PumpLoop() override;
     private:
         rtc::Description::Audio audio;
+        CTL::ByteArray binary;
+        app::IQueue<CTL::ByteArray> audio_queue;
+        std::mutex audio_mu;
+        std::chrono::milliseconds A_interval;
+        std::chrono::time_point<std::chrono::steady_clock> A_nextDue;
     };
 
     class DataChannel {
@@ -181,10 +203,12 @@ namespace api::infra {
                             std::function<void()> onClose);
         bool SendText(const std::string& text);
         bool SendBinary(const void* data, size_t size);
+        void close() const {return m_channel ->close();};
         [[nodiscard]] bool IsOpen() const;
-
+        [[nodiscard]] bool IsClosed() const{ return m_channel ->isClosed(); };
     private:
         std::shared_ptr<rtc::DataChannel> m_channel;
+
     };
 
     //承担WebRTC客户端的信令处理、连接建立、数据传输
