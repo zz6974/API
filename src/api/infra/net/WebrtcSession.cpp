@@ -19,6 +19,8 @@ WebRTCSession::WebRTCSession(SOCKET clientId, std::string SDP,
     connection_->SetOnSignal([this](const std::string& json) { signalSender_(json); });
     connection_->SetOnConnected([this]() { markConnected(); });
 
+    // connection_->SetThreadPool(/*Manager 传入的全局池*/);
+
     if (videoSsrc_) connection_->SetupVideoTrack(*videoSsrc_);
     if (audioSsrc_) connection_->SetupAudioTrack(*audioSsrc_);
 
@@ -32,6 +34,10 @@ WebRTCSession::~WebRTCSession() {
 
 void WebRTCSession::start() {
     streaming_ = true;
+    if (connection_) {
+        if (auto video = connection_->Video()) video->start();
+        if (auto audio = connection_->Audio()) audio->start();
+    }
 }
 
 void WebRTCSession::markOffering() {
@@ -53,6 +59,24 @@ void WebRTCSession::markConnected() {
 void WebRTCSession::markClosed() {
     std::lock_guard<std::mutex> lock(mu_);
     state_ = SignalingState::Closed;
+}
+
+bool WebRTCSession::SendDataText(std::string &text) {
+    if (!connection_ && closed_)
+        return false;
+    connection_->SendText(text);
+    return true;
+}
+
+bool WebRTCSession::SendDataBinary(const std::vector<char> &data, size_t size) {
+    if (!connection_ && closed_)
+        return false;
+    connection_->SendBinary(&data, size);
+    return true;
+}
+
+void WebRTCSession::SetDataChannel(std::function<void(const std::vector<char> &, bool)> onMessage) {
+
 }
 
 SignalingState WebRTCSession::GetSignalingState() {

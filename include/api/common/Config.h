@@ -21,6 +21,9 @@ struct ServerConfig {
     std::string wsAddress = "0.0.0.0";  ///< WS 监听地址
     int wsPort = 8081;                   ///< WS 监听端口（前端推流）
 
+    // ---- WebRTC 信令 ----
+    int wsSignalPort = 8084;             ///< WS 信令端口（offer/answer/candidate）
+
     // ---- 存储 ----
     std::string photoDir = "./photos";  ///< 照片存储目录
 

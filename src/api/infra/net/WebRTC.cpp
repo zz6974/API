@@ -105,7 +105,9 @@ bool api::infra::WebRTCConnection::SetupVideoTrack(uint32_t ssrc) {
     rtc::Description::Video video;
     video.addH264Codec(96);
     video.addSSRC(ssrc, "video");
-    m_videoStream= std::make_shared<VideoStream>(m_peerConnection -> addTrack(static_cast<rtc::Description::Media>(video)));
+    m_videoStream= std::make_shared<VideoStream>(
+        m_peerConnection -> addTrack(static_cast<rtc::Description::Media>(video)),
+        m_threadPool);
     m_videoStream -> SetupPacketizer(ssrc , "video" , 96);
     return m_videoStream != nullptr;
 }
@@ -118,7 +120,8 @@ bool api::infra::WebRTCConnection::SetupAudioTrack(uint32_t ssrc) {
     rtc::Description::Audio audio;
     audio.addOpusCodec(111);
     audio.addSSRC(ssrc, "audio-send");
-    m_audioStream = std::make_shared<AudioStream>(m_peerConnection->addTrack(audio));
+    m_audioStream = std::make_shared<AudioStream>(m_peerConnection->addTrack(audio), m_threadPool);
+
     m_audioStream->SetupPacketizer(ssrc, "audio-send", 111);
     return m_audioStream != nullptr;
 }
@@ -242,15 +245,16 @@ void api::infra::MediaStream::start() {
     }
     m_started = true;
     m_paused = false;
+    scheduleNext();
     LOG_INFO("MediaStream started, mid=%s", m_track->mid().c_str());
 }
 
 void api::infra::MediaStream::pause() {
-    m_paused = false;
+    m_paused = true;
 }
 
 void api::infra::MediaStream::resume() {
-    m_paused = true;
+    m_paused = false;
 }
 
 bool api::infra::MediaStream::send(const rtc::binary &data) {
@@ -275,12 +279,6 @@ bool api::infra::MediaStream::IsOpen() const {
 
 bool api::infra::MediaStream::IsPaused() const {
     return m_track -> isClosed();
-}
-
-void api::infra::MediaStream::PumpLoop() {
-    if (m_started) {
-
-    }
 }
 
 api::common::Result<CTL::ByteArray> api::infra::VideoStream::GetQueueVideoFrame() {
@@ -309,10 +307,6 @@ void api::infra::VideoStream::scheduleNext() {
         }
     }
     );
-}
-
-void api::infra::VideoStream::PumpLoop() {
-    MediaStream::PumpLoop();
 }
 
 api::common::Result<CTL::ByteArray> api::infra::AudioStream::GetQueueAudioFrame() {

@@ -12,13 +12,6 @@
 
 namespace api::infra {
 
-/**
- * @brief 摄像头通道池（由旧 CameraManager 平移改造）
- *
- * 实现 app::ICameraChannelManager 端口。
- * - sessions_ 由 unique_ptr 改为 shared_ptr（Find 返回 shared_ptr，规避旧代码返回裸指针的悬垂风险）
- * - ID 释放依赖注入的 IIdAllocator
- */
 class CameraChannelManager : public app::ICameraChannelManager {
 public:
     /**

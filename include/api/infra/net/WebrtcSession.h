@@ -17,20 +17,21 @@ namespace api::infra {
         Connected,   // 连接已建立，可以传输数据
         Closed       // 会话已关闭
     }; // 会话的状态
+
 class WebRTCSession {
 public:
-    using SignalSender = std::function<void(const std::string&)>;
 
+    using SignalSender = std::function<void(const std::string&)>;
     /**
      * @param clientId   信令客户端 ID（SDK 回调里的 SOCKET）
      * @param videoSsrc / audioSsrc 由 Manager 分配，保证跨会话唯一
      * @param sender     信令出口：会话产生 SDP/候选时回调它，由 Manager 负责发 WS
      */
-    WebRTCSession(SOCKET clientId, std::string SDP, std::optional<uint32_t> videoSsrc,
-                  std::optional<uint32_t> audioSsrc,
+    WebRTCSession(SOCKET clientId, std::string SDP, std::optional<uint32_t> videoSsrc ,
+                  std::optional<uint32_t> audioSsrc ,
                   SignalSender sender);
-    ~WebRTCSession();
 
+    ~WebRTCSession();
     void start();
 
     void markOffering();
@@ -49,8 +50,6 @@ public:
     void Close();
     SOCKET ClientId() const;
     bool IsOpen() const;
-    void StartMedia();
-    void StopMedia();
 
 private:
     SOCKET clientId_;
