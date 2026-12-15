@@ -3,6 +3,7 @@
 #include "api/common/Config.h"
 #include "api/web/http/HttpServer.h"
 #include "api/web/http/Router.h"
+#include "infra/net/WebRTCSessionManager.h"
 
 namespace api::app {
 class AuthService;
@@ -15,6 +16,7 @@ namespace api::infra {
 class CameraChannelManager;
 class UdpHeartbeatService;
 class WebSocketStreamService;
+class WebSocketTransport;
 } // namespace api::infra
 
 namespace api {
@@ -48,6 +50,8 @@ private:
     common::ServerConfig config_; ///< 运行配置副本
 
     // ---- infrastructure 具体实现（唯一知道它们的地方）----
+    std::shared_ptr<infra::WebSocketTransport> webRtcTransport_;      ///< WebRTC 信令传输层
+    std::shared_ptr<infra::WebRTCSessionManager> webrtcSessionManager_; ///< WebRTC 会话管理
     std::shared_ptr<infra::CameraChannelManager> channelManager_; ///< TCP 通道池（shared：被 service 引用）
     std::unique_ptr<infra::UdpHeartbeatService> heartbeat_;       ///< UDP 心跳服务
     std::unique_ptr<infra::WebSocketStreamService> webSocketStream_; ///< WS 推流服务

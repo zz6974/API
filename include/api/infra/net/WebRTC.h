@@ -5,6 +5,7 @@
 #include "mutex"
 #include <functional>
 #include <memory>
+#include <utility>
 #include "CCWebSocket.h"
 #include "basic/CCByteArray.h"
 #include "api/app/port/IQueue.h"
@@ -63,6 +64,11 @@ namespace api::infra {
         WebRTCConnection() = default;
         ~WebRTCConnection();
 
+        /// 注入共享任务调度器:音视频流共用同一个线程池
+        void SetThreadPool(std::shared_ptr<app::IThreadPool> threadPool) {
+            m_threadPool = std::move(threadPool);
+        }
+
         bool SetupPeerConnect();
         bool SetupVideoTrack(uint32_t ssrc);
         bool SetupAudioTrack(uint32_t ssrc);
@@ -89,6 +95,7 @@ namespace api::infra {
         std::shared_ptr<DataChannel> m_dataChannel;
         std::shared_ptr<VideoStream> m_videoStream;
         std::shared_ptr<AudioStream> m_audioStream;
+        std::shared_ptr<app::IThreadPool> m_threadPool;   ///< 音视频共享的任务调度器
         std::atomic<bool> m_running{false};
 
         //承接住传输层的数据
@@ -99,8 +106,8 @@ namespace api::infra {
 
     class MediaStream : public std::enable_shared_from_this<MediaStream> {
     public:
-        explicit MediaStream(const std::shared_ptr<rtc::Track> &track)
-            : m_track(track) {}
+        explicit MediaStream(const std::shared_ptr<rtc::Track> &track , std::shared_ptr<app::IThreadPool> thread_pool)
+            : m_track(track) , thread_pool_(std::move(thread_pool)) {}
         virtual ~MediaStream() = default;
 
         void close(); //关闭流
@@ -116,13 +123,13 @@ namespace api::infra {
         bool send(const rtc::binary& data);
 
         std::string GetStreamInfo();
+        virtual void scheduleNext() = 0;
 
         [[nodiscard]] bool IsOpen() const;
         [[nodiscard]] bool IsPaused() const;
         [[nodiscard]] bool IsRunning() const { return m_started; }
     protected:
         std::shared_ptr<rtc::Track> m_track;      ///< rtc 媒体通道句柄(供派生类做通道操作)
-        virtual void PumpLoop();
         std::shared_ptr<app::IThreadPool> thread_pool_;
     private:
         std::atomic<bool> m_started{false};    ///< 启动标志
@@ -134,8 +141,8 @@ namespace api::infra {
 
     class VideoStream : public MediaStream {
     public:
-        explicit VideoStream(const std::shared_ptr<rtc::Track> &track)
-            : MediaStream(track) {}
+        explicit VideoStream(const std::shared_ptr<rtc::Track> &track , std::shared_ptr<app::IThreadPool> thread_pool)
+            : MediaStream(track , std::move(thread_pool)) {}
 
         /// 通道操作收进流内部:挂载 H264 RTP 打包器
         void SetupPacketizer(uint32_t ssrc, const std::string &cname, uint8_t payloadType) {
@@ -146,11 +153,9 @@ namespace api::infra {
         }
         common::Result<CTL::ByteArray> GetQueueVideoFrame();
         void GetLastVideoFrame();
-        void scheduleNext();
-        bool requestKeyframe() { return m_track ? m_track->requestKeyframe() : false; }
+        void scheduleNext() override;
+        bool requestKeyframe() const { return m_track ? m_track->requestKeyframe() : false; }
         // bool SetFrameRate(int fps);
-    protected:
-        void PumpLoop() override;
     private:
         rtc::Description::Video video;
         CTL::ByteArray video_binary;
@@ -162,8 +167,8 @@ namespace api::infra {
 
     class AudioStream : public MediaStream {
     public:
-        explicit AudioStream(const std::shared_ptr<rtc::Track> &track)
-            : MediaStream(track) {}
+        explicit AudioStream(const std::shared_ptr<rtc::Track> &track , std::shared_ptr<app::IThreadPool> thread_pool)
+            : MediaStream(track , std::move(thread_pool)) {}
 
         /// 通道操作收进流内部:挂载 Opus RTP 打包器
         void SetupPacketizer(uint32_t ssrc, const std::string &cname, uint8_t payloadType) {
@@ -179,16 +184,14 @@ namespace api::infra {
         }
         common::Result<CTL::ByteArray> GetQueueAudioFrame();
         void GetLastAudioFrame();
-        void scheduleNext();
+        void scheduleNext() override;
         bool PushFrame(const void* data, size_t size);
-    protected:
-        void PumpLoop() override;
     private:
         rtc::Description::Audio audio;
         CTL::ByteArray binary;
         app::IQueue<CTL::ByteArray> audio_queue;
         std::mutex audio_mu;
-        std::chrono::milliseconds A_interval;
+        std::chrono::milliseconds A_interval{};
         std::chrono::time_point<std::chrono::steady_clock> A_nextDue;
     };
 

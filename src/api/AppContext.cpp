@@ -8,6 +8,7 @@
 #include "api/infra/net/CameraChannelManager.h"
 #include "api/infra/net/UdpHeartbeatService.h"
 #include "api/infra/net/WebSocketStreamService.h"
+#include "api/infra/net/WebRTC.h"
 #include "api/infra/persistence/FilePhotoRepository.h"
 #include "api/web/controller/AuthController.h"
 #include "api/web/controller/CameraController.h"
@@ -30,6 +31,8 @@ bool AppContext::Init(const common::ServerConfig& config) {
         idAllocator_, config_.account, config_.password, config_.registerTimeoutMs);
     heartbeat_ = std::make_unique<infra::UdpHeartbeatService>();
     webSocketStream_ = std::make_unique<infra::WebSocketStreamService>(channelManager_);
+    webRtcTransport_ = std::make_shared<infra::WebSocketTransport>();
+    webrtcSessionManager_ = std::make_shared<infra::WebRTCSessionManager>();
 
     // 2. 应用层：依赖注入（只注入端口接口，不注入具体类）
     cameraService_ = std::make_shared<app::CameraService>(
@@ -58,8 +61,27 @@ bool AppContext::Init(const common::ServerConfig& config) {
     heartbeat_->Start(config_.httpAddress, config_.httpPort, 0);
     webSocketStream_->Start(config_.wsAddress, config_.wsPort);
 
-    LOG_INFO("应用装配完成: HTTP :%d, TCP :%d, WS :%d",
-             config_.httpPort, config_.tcpPort, config_.wsPort);
+    // 6. WebRTC：传输层与会话管理器用回调互连（Manager 不接触 transport）
+    //    接收方向：transport 收到信令 -> 回调喂给 manager
+    webRtcTransport_->SetOnSignal(
+        [this](SOCKET clientId, const std::string& type, const std::string& json) {
+            webrtcSessionManager_->OnSignal(clientId, type, json);
+        });
+    //    发送方向：manager 产生 answer/candidate -> 回调交给 transport 定向发回
+    webrtcSessionManager_->SetSignalSender(
+        [this](SOCKET clientId, const std::string& json) {
+            webRtcTransport_->SendSignal(clientId, json);
+        });
+
+    if (webRtcTransport_->init(config_.wsAddress, config_.wsSignalPort)) {
+        webrtcSessionManager_->Start();
+        webRtcTransport_->Run();
+    } else {
+        LOG_ERROR("WebRTC 信令服务初始化失败");
+    }
+
+    LOG_INFO("应用装配完成: HTTP :%d, TCP :%d, WS :%d, WS信号 :%d",
+             config_.httpPort, config_.tcpPort, config_.wsPort, config_.wsSignalPort);
     return true;
 }
 

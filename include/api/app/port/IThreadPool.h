@@ -31,19 +31,39 @@ namespace api::app {
         void WorkLoop() {
             while (true) {
                 Task task;
+                bool hasTask = false;
                 {
                     std::unique_lock<std::mutex> lock(queue_mutex);
-                    condition.wait(lock, [this] { return stop || !tasks.empty(); });
-                    if (stop && tasks.empty()) {
-                        return;
+                    while (true) {
+                        if (stop && tasks.empty() && time_queue.empty()) {
+                            return;
+                        }
+                        auto now = Clock::now();
+                        if (!time_queue.empty() && time_queue.top().due <= now) {
+                            task = std::move(const_cast<DelayedItem&>(time_queue.top()).task);
+                            time_queue.pop();
+                            hasTask = true;
+                            break;
+                        }
+                        if (!tasks.empty()) {
+                            task = std::move(tasks.front());
+                            tasks.pop();
+                            hasTask = true;
+                            break;
+                        }
+                        if (!time_queue.empty()) {
+                            condition.wait_until(lock, time_queue.top().due);
+                        } else {
+                            condition.wait(lock);
+                        }
                     }
-                    task = std::move(tasks.front());
-                    tasks.pop();
                 }
-                try {
-                    task();
-                } catch (const std::exception& e) {
-                    LOG_ERROR(e.what());
+                if (hasTask) {
+                    try {
+                        task();
+                    } catch (const std::exception& e) {
+                        LOG_ERROR(e.what());
+                    }
                 }
             }
         };
