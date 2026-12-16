@@ -135,6 +135,7 @@ add_executable(API
         include/api/infra/net/WebrtcSession.h
         include/api/app/port/IQueue.h
         include/api/app/port/IThreadPool.h
+        test/test_AuthService.cpp
 )
 target_include_directories(API PUBLIC
     ${API_INC_DIR}
