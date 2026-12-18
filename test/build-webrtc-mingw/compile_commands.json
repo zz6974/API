@@ -1,0 +1,242 @@
+[
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\srtp\\srtp.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\srtp\\srtp.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/srtp/srtp.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/srtp/srtp.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\cipher\\cipher.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\cipher\\cipher.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/cipher/cipher.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/cipher/cipher.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\cipher\\cipher_test_cases.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\cipher\\cipher_test_cases.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/cipher/cipher_test_cases.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/cipher/cipher_test_cases.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\cipher\\null_cipher.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\cipher\\null_cipher.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/cipher/null_cipher.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/cipher/null_cipher.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\cipher\\aes.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\cipher\\aes.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/cipher/aes.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/cipher/aes.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\cipher\\aes_icm.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\cipher\\aes_icm.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/cipher/aes_icm.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/cipher/aes_icm.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\hash\\auth.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\hash\\auth.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/hash/auth.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/hash/auth.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\hash\\auth_test_cases.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\hash\\auth_test_cases.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/hash/auth_test_cases.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/hash/auth_test_cases.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\hash\\null_auth.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\hash\\null_auth.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/hash/null_auth.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/hash/null_auth.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\hash\\hmac.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\hash\\hmac.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/hash/hmac.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/hash/hmac.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\hash\\sha1.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\hash\\sha1.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/hash/sha1.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/hash/sha1.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\kernel\\alloc.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\kernel\\alloc.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/kernel/alloc.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/kernel/alloc.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\kernel\\crypto_kernel.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\kernel\\crypto_kernel.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/kernel/crypto_kernel.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/kernel/crypto_kernel.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\kernel\\err.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\kernel\\err.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/kernel/err.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/kernel/err.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\kernel\\key.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\kernel\\key.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/kernel/key.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/kernel/key.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\math\\datatypes.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\math\\datatypes.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/math/datatypes.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/math/datatypes.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\replay\\rdb.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\replay\\rdb.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/replay/rdb.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/replay/rdb.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp2.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp2.dir\\crypto\\replay\\rdbx.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\replay\\rdbx.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/replay/rdbx.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp2.dir/crypto/replay/rdbx.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/aes_calc.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\aes_calc.dir\\crypto\\test\\aes_calc.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\test\\aes_calc.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/test/aes_calc.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/aes_calc.dir/crypto/test/aes_calc.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/aes_calc.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\aes_calc.dir\\test\\getopt_s.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\getopt_s.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/getopt_s.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/aes_calc.dir/test/getopt_s.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/aes_calc.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\aes_calc.dir\\test\\util.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\util.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/util.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/aes_calc.dir/test/util.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/sha1_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\sha1_driver.dir\\crypto\\test\\sha1_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\test\\sha1_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/test/sha1_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/sha1_driver.dir/crypto/test/sha1_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/sha1_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\sha1_driver.dir\\test\\util.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\util.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/util.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/sha1_driver.dir/test/util.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/datatypes_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\datatypes_driver.dir\\crypto\\test\\datatypes_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\test\\datatypes_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/test/datatypes_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/datatypes_driver.dir/crypto/test/datatypes_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/datatypes_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\datatypes_driver.dir\\test\\util.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\util.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/util.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/datatypes_driver.dir/test/util.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/cipher_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\cipher_driver.dir\\crypto\\test\\cipher_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\test\\cipher_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/test/cipher_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/cipher_driver.dir/crypto/test/cipher_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/cipher_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\cipher_driver.dir\\test\\getopt_s.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\getopt_s.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/getopt_s.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/cipher_driver.dir/test/getopt_s.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/kernel_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\kernel_driver.dir\\crypto\\test\\kernel_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\crypto\\test\\kernel_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/crypto/test/kernel_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/kernel_driver.dir/crypto/test/kernel_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/kernel_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\kernel_driver.dir\\test\\getopt_s.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\getopt_s.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/getopt_s.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/kernel_driver.dir/test/getopt_s.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/rdbx_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\rdbx_driver.dir\\test\\rdbx_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\rdbx_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/rdbx_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/rdbx_driver.dir/test/rdbx_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/rdbx_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\rdbx_driver.dir\\test\\getopt_s.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\getopt_s.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/getopt_s.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/rdbx_driver.dir/test/getopt_s.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/rdbx_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\rdbx_driver.dir\\test\\ut_sim.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\ut_sim.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/ut_sim.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/rdbx_driver.dir/test/ut_sim.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/replay_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\replay_driver.dir\\test\\replay_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\replay_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/replay_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/replay_driver.dir/test/replay_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/replay_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\replay_driver.dir\\test\\ut_sim.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\ut_sim.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/ut_sim.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/replay_driver.dir/test/ut_sim.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/roc_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\roc_driver.dir\\test\\roc_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\roc_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/roc_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/roc_driver.dir/test/roc_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/roc_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\roc_driver.dir\\test\\ut_sim.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\ut_sim.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/ut_sim.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/roc_driver.dir/test/ut_sim.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp_driver.dir\\test\\srtp_driver.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\srtp_driver.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/srtp_driver.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp_driver.dir/test/srtp_driver.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp_driver.dir\\test\\util.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\util.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/util.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp_driver.dir/test/util.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/srtp_driver.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\srtp_driver.dir\\test\\getopt_s.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\getopt_s.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/getopt_s.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/srtp_driver.dir/test/getopt_s.c.obj"
+},
+{
+  "directory": "D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp",
+  "command": "D:\\qt\\Tools\\mingw1310_64\\bin\\gcc.exe -DHAVE_CONFIG_H -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS @CMakeFiles/test_srtp.dir/includes_C.rsp -g -std=gnu99 -Wall -Wextra -Wshadow -Wpedantic -Wunused -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wduplicated-cond -Wduplicated-branches -Wlogical-op -o CMakeFiles\\test_srtp.dir\\test\\test_srtp.c.obj -c D:\\Project\\CPP_Porject\\API\\API\\Enviroment\\libdatachannel\\deps\\libsrtp\\test\\test_srtp.c",
+  "file": "D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libsrtp/test/test_srtp.c",
+  "output": "_deps/libdatachannel-build/deps/libsrtp/CMakeFiles/test_srtp.dir/test/test_srtp.c.obj"
+}
+]

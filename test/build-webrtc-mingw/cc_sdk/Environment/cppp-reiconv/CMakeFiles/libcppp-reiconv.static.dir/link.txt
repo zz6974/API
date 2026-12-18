@@ -1,0 +1,2 @@
+D:\qt\Tools\mingw1310_64\bin\ar.exe qc ..\..\..\lib\libcppp-reiconv.static.a "CMakeFiles/libcppp-reiconv.static.dir/lib/iconv.cpp.obj"
+D:\qt\Tools\mingw1310_64\bin\ranlib.exe ..\..\..\lib\libcppp-reiconv.static.a

@@ -21,6 +21,7 @@ set(NO_EXAMPLES ON CACHE BOOL "" FORCE)
 set(NO_TESTS    ON CACHE BOOL "" FORCE)
 set(NO_MEDIA    OFF CACHE BOOL "" FORCE)   # 启用媒体：RTC_ENABLE_MEDIA=1（H264 打包依赖）
 set(ENABLE_OPENSSL OFF CACHE BOOL "" FORCE) # libsrtp 先用内置 cipher，避开系统 OpenSSL 查找
+set(ENABLE_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE) # libsrtp 默认 ON，MinGW 下 -Wformat 警告会被升级为错误
 FetchContent_Declare(libdatachannel
     SOURCE_DIR     ${CMAKE_SOURCE_DIR}/Enviroment/libdatachannel
     DOWNLOAD_COMMAND "")
@@ -135,7 +136,6 @@ add_executable(API
         include/api/infra/net/WebrtcSession.h
         include/api/app/port/IQueue.h
         include/api/app/port/IThreadPool.h
-        test/test_AuthService.cpp
 )
 target_include_directories(API PUBLIC
     ${API_INC_DIR}

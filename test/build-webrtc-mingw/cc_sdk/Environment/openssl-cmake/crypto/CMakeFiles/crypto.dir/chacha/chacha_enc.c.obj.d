@@ -1,0 +1,15 @@
+cc_sdk/Environment/openssl-cmake/crypto/CMakeFiles/crypto.dir/chacha/chacha_enc.c.obj: \
+ D:\Project\CPP_Porject\API\API\CC_SDK\Environment\openssl-cmake\crypto\chacha\chacha_enc.c \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/string.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/crtdefs.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/corecrt.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_mac.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_secapi.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sdks/_mingw_ddk.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sec_api/string_s.h \
+ D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/openssl-cmake/include/crypto/chacha.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/stddef.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/stddef.h \
+ D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/openssl-cmake/include/crypto/ctype.h

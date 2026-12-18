@@ -1,0 +1,25 @@
+_deps/libdatachannel-build/deps/libjuice/CMakeFiles/juice-static.dir/src/crc32.c.obj: \
+ D:\Project\CPP_Porject\API\API\Enviroment\libdatachannel\deps\libjuice\src\crc32.c \
+ D:\Project\CPP_Porject\API\API\Enviroment\libdatachannel\deps\libjuice\src\crc32.h \
+ D:/Project/CPP_Porject/API/API/Enviroment/libdatachannel/deps/libjuice/include/juice/juice.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/stdbool.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/stddef.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/stddef.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/crtdefs.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/corecrt.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_mac.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_secapi.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sdks/_mingw_ddk.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/stdint.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/stdint.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/stdlib.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/corecrt_wstdlib.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/limits.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/syslimits.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/limits.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sec_api/stdlib_s.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/malloc.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/mm_malloc.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/errno.h

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html"
+      xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="utf-8">
+    <title>摄像头单路测试</title>
+</head>
+<body>
+<h1>摄像头单路测试</h1>
+
+<label>
+    IP PORT
+    </br>
+    <input id="ip" type="text" value="0.0.0.0">
+    <input id="port" type="number" min="0" value="8080">
+    <button id="connect">连接</button>
+    </br>
+    设备号
+    </br>
+    <input id="deviceId" type="number" min="0" value="0">
+    
+</label>
+<button id="loadFrame">取一张图</button>
+<p id="status">请输入在线设备的编号</p>
+<img id="picture" width="640" alt="摄像头当前画面" hidden>
+
+<script>
+    const deviceInput = document.getElementById("deviceId");
+    const button = document.getElementById("loadFrame");
+    const status = document.getElementById("status");
+    const picture = document.getElementById("picture");
+    const IP = document.getElementById("ip");
+    const port = document.getElementById("port");
+    const connect = document.getElementById("connect");
+    
+    connect.onclick = async () => {
+        const ip = IP.value;
+        const port = port.valueAsNumber;
+        if (!ip || !port) {
+            status.textContent = "请输入IP和端口";
+            return;
+        }
+        status.textContent = `正在连接 ${ip}:${port}`;
+    };
+    
+    button.onclick = async () => {
+        const id = deviceInput.valueAsNumber;
+        if (!Number.isInteger(id) || id < 0) {
+            status.textContent = "请输入有效的设备号";
+            return;
+        }
+
+        button.disabled = true;
+        picture.hidden = true;
+        status.textContent = `正在读取 ${id} 号设备`;
+
+        try {
+            // const response = await fetch(`/api/camera/${id}/frame`, {
+            //     cache: "no-store"
+            // });
+            //
+            // if (!response.ok) {
+            //     const error = await response.json();
+            //     throw new Error(error.msg || `请求失败，HTTP ${response.status}`);
+            // }
+            //blob : 二进制数据存储
+            // const jpeg = await response.blob();
+            // const reader = new FileReader();
+            // reader.readAsDataURL("docs/9aa21646-miora_text_to_image-1795026429616-0-a974882dddbd.png");
+            // const jpeg = reader.result;
+            // if (pictureUrl) URL.revokeObjectURL(pictureUrl);
+            // pictureUrl = URL.createObjectURL(jpeg);
+
+            picture.src = "../../docs/9aa21646-miora_text_to_image-1795026429616-0-a974882dddbd.png";
+            await picture.decode();
+            picture.hidden = false;
+            status.textContent = `当前显示 ${id} 号设备`;
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    };
+</script>
+</body>
+</html>

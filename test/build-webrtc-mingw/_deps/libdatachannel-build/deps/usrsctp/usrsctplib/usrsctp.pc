@@ -1,0 +1,12 @@
+prefix=C:/Program Files (x86)/api_webrtc_test
+exec_prefix=C:/Program Files (x86)/api_webrtc_test
+libdir=C:/Program Files (x86)/api_webrtc_test/lib
+includedir=C:/Program Files (x86)/api_webrtc_test/include/usrsctp
+
+Name: usrsctp
+Description: SCTP implementation
+URL: https://github.com/sctplab/usrsctp
+Version: 0.9.5.0
+Requires: 
+Libs: -L${libdir} -lusrsctp
+Cflags: -I${includedir} 
