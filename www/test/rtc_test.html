@@ -33,48 +33,74 @@
     const port = document.getElementById("port");
     const connect = document.getElementById("connect");
     
+    let ws = null;
+    let pc = null;
+    let dc = null;
+    let stream = null;
+
     connect.onclick = async () => {
         const ip = IP.value;
-        const port = port.valueAsNumber;
-        if (!ip || !port) {
+        const Port = port.valueAsNumber;
+        if (!ip || !Port) {
             status.textContent = "请输入IP和端口";
             return;
         }
-        status.textContent = `正在连接 ${ip}:${port}`;
-    };
-    
-    button.onclick = async () => {
-        const id = deviceInput.valueAsNumber;
-        if (!Number.isInteger(id) || id < 0) {
-            status.textContent = "请输入有效的设备号";
-            return;
-        }
-
-        button.disabled = true;
-        picture.hidden = true;
-        status.textContent = `正在读取 ${id} 号设备`;
-
+        status.textContent = `正在连接 ${ip}:${Port}`;
+        
+        const url = `http://${ip}:${Port}/api/camera/${id}/frame`;
         try {
-            // const response = await fetch(`/api/camera/${id}/frame`, {
-            //     cache: "no-store"
-            // });
-            //
-            // if (!response.ok) {
-            //     const error = await response.json();
-            //     throw new Error(error.msg || `请求失败，HTTP ${response.status}`);
-            // }
-            //blob : 二进制数据存储
-            // const jpeg = await response.blob();
-            // const reader = new FileReader();
-            // reader.readAsDataURL("docs/9aa21646-miora_text_to_image-1795026429616-0-a974882dddbd.png");
-            // const jpeg = reader.result;
-            // if (pictureUrl) URL.revokeObjectURL(pictureUrl);
-            // pictureUrl = URL.createObjectURL(jpeg);
+            stream = await navigator.mediaDevices.getUserMedia({ video : true , audio : true });
+            // picture.srcObject = stream;
+            
+            pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+            for (const track of stream.getTracks()) pc.addTrack(track, stream);
+            
+            pc.ondatachannel = (e) => {
+                dc = e.channel;
+                dc.onopen = () => status.textContent = "数据通道已打开";
+                dc.onmessage = (ev) => console.log("收到服务端数据:", ev.data);
+            };
+            
+            pc.onicecandidate = (e) => {
+                if (!e.candidate) return;
+                ws.send(JSON.stringify({
+                    type: "candidate",
+                    candidate: e.candidate.candidate,
+                    mid: e.candidate.sdpMid
+                }));
+            };
+            
+            picture.srcObject = "../../docs/9aa21646-miora_text_to_image-1795026429616-0-a974882dddbd.png";
+            const response = await fetch(url, {
+                cache: "no-store"
+                //cache : "no-cache"
+            });
 
-            picture.src = "../../docs/9aa21646-miora_text_to_image-1795026429616-0-a974882dddbd.png";
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.msg || `请求失败，HTTP ${response.status}`);
+            }
+            
+
+            
             await picture.decode();
             picture.hidden = false;
             status.textContent = `当前显示 ${id} 号设备`;
+            
+            button.onclick = async () => {
+                if (!dc || dc.readyState !== "open") {
+                    status.textContent = "数据通道未打开，先点连接";
+                    return;
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = picture.videoWidth;
+                canvas.height = picture.videoHeight;
+                canvas.getContext("2d").drawImage(picture, 0, 0);
+                canvas.toBlob((blob) => {
+                    dc.send(blob);
+                    status.textContent = `已发送一帧 JPEG（${blob.size} 字节）`;
+                }, "image/jpeg", 0.8);
+            };
         } catch (error) {
             status.textContent = error.message;
         } finally {

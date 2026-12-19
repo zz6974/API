@@ -29,6 +29,7 @@ bool api::infra::WebSocketTransport::init(const std::string &ip, int port) {
         }
 };
     m_webSocket.InitBind(m_bind);
+    m_running = true;
     return true;
 }
 
