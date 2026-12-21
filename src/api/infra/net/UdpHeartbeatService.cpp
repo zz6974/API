@@ -49,7 +49,7 @@ void UdpHeartbeatService::Stop() {
 void UdpHeartbeatService::SendHeartbeat() {
     HeartbeatPacket packet{};
     std::strncpy(packet.type, "HEARTBEAT", sizeof(packet.type));
-    packet.deviceId = deviceId_++; // 每次广播序号 +1，供对端区分新旧心跳
+    // packet.deviceId = deviceId_++; // 每次广播序号 +1，供对端区分新旧心跳
     packet.timestamp = NowMs();
 
     CTL::ByteArray data(reinterpret_cast<const char*>(&packet), sizeof(packet));

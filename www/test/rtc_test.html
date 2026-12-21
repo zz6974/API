@@ -20,24 +20,31 @@
     <input id="deviceId" type="number" min="0" value="0">
     
 </label>
-<button id="loadFrame">取一张图</button>
-<p id="status">请输入在线设备的编号</p>
-<img id="picture" width="640" alt="摄像头当前画面" hidden>
+<button id="loadFrame">发送一帧</button>
+<p id="status">未连接</p>
+<video id="preview" width="640" autoplay playsinline muted></video>
 
 <script>
     const deviceInput = document.getElementById("deviceId");
     const button = document.getElementById("loadFrame");
     const status = document.getElementById("status");
-    const picture = document.getElementById("picture");
+    const preview = document.getElementById("preview");
     const IP = document.getElementById("ip");
     const port = document.getElementById("port");
     const connect = document.getElementById("connect");
-    
-    let ws = null;
-    let pc = null;
-    let dc = null;
-    let stream = null;
 
+    let ws = null;      // 信令 WebSocket
+    let pc = null;      // WebRTC 连接
+    let dc = null;      // 服务端创建的 "control" 数据通道
+    let stream = null;  // 摄像头流
+
+    function parseSsrc(sdp) {
+        const list = [...sdp.matchAll(/a=ssrc:(\d+)/g)].map(m => Number(m[1]));
+        const uniq = [...new Set(list)];
+        return { videoSsrc: uniq[0] ?? 0, audioSsrc: uniq[1] ?? 0 };
+    }
+
+    // “连接”按钮：只负责建立 WebRTC 链路（信令走 ws://ip:8084/ws）
     connect.onclick = async () => {
         const ip = IP.value;
         const Port = port.valueAsNumber;
@@ -46,66 +53,74 @@
             return;
         }
         status.textContent = `正在连接 ${ip}:${Port}`;
-        
-        const url = `http://${ip}:${Port}/api/camera/${id}/frame`;
         try {
-            stream = await navigator.mediaDevices.getUserMedia({ video : true , audio : true });
-            // picture.srcObject = stream;
-            
+            // 1. 采集摄像头，预览到 <video>
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            preview.srcObject = stream;
+
+            // 2. 建 RTCPeerConnection，媒体轨道自动 RTP 发送
             pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
             for (const track of stream.getTracks()) pc.addTrack(track, stream);
-            
+
+            // 3. 接收服务端创建的 "control" 数据通道
             pc.ondatachannel = (e) => {
                 dc = e.channel;
                 dc.onopen = () => status.textContent = "数据通道已打开";
                 dc.onmessage = (ev) => console.log("收到服务端数据:", ev.data);
             };
-            
+
+            // 4. 本端 ICE 候选发给服务端（ws 未连上时丢弃）
             pc.onicecandidate = (e) => {
                 if (!e.candidate) return;
+                if (!ws || ws.readyState !== WebSocket.OPEN) return;
                 ws.send(JSON.stringify({
                     type: "candidate",
                     candidate: e.candidate.candidate,
                     mid: e.candidate.sdpMid
                 }));
             };
-            
-            picture.srcObject = "../../docs/9aa21646-miora_text_to_image-1795026429616-0-a974882dddbd.png";
-            const response = await fetch(url, {
-                cache: "no-store"
-                //cache : "no-cache"
-            });
 
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.msg || `请求失败，HTTP ${response.status}`);
-            }
-            
-
-            
-            await picture.decode();
-            picture.hidden = false;
-            status.textContent = `当前显示 ${id} 号设备`;
-            
-            button.onclick = async () => {
-                if (!dc || dc.readyState !== "open") {
-                    status.textContent = "数据通道未打开，先点连接";
-                    return;
-                }
-                const canvas = document.createElement("canvas");
-                canvas.width = picture.videoWidth;
-                canvas.height = picture.videoHeight;
-                canvas.getContext("2d").drawImage(picture, 0, 0);
-                canvas.toBlob((blob) => {
-                    dc.send(blob);
-                    status.textContent = `已发送一帧 JPEG（${blob.size} 字节）`;
-                }, "image/jpeg", 0.8);
+            // 5. 连信令服务器，发 offer
+            ws = new WebSocket(`ws://${ip}:${Port}/ws`);
+            ws.onopen = async () => {
+                status.textContent = "信令已连接，开始协商";
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+                const { videoSsrc, audioSsrc } = parseSsrc(pc.localDescription.sdp);
+                ws.send(JSON.stringify({
+                    type: "offer",
+                    sdp: pc.localDescription.sdp,
+                    videoSsrc, audioSsrc
+                }));
             };
-        } catch (error) {
-            status.textContent = error.message;
-        } finally {
-            button.disabled = false;
+            ws.onmessage = async (e) => {
+                const msg = JSON.parse(e.data);
+                if (msg.type === "answer") {
+                    await pc.setRemoteDescription({ type: "answer", sdp: msg.sdp });
+                    status.textContent = "协商完成，P2P 连接建立中…";
+                } else if (msg.type === "candidate") {
+                    await pc.addIceCandidate({ candidate: msg.candidate, sdpMid: msg.mid });
+                }
+            };
+        } catch (err) {
+            status.textContent = err.message;
         }
+    };
+
+    // “发送一帧”按钮：顶层定义，抓 <video> 当前帧经 DataChannel 发给服务端
+    button.onclick = () => {
+        if (!dc || dc.readyState !== "open") {
+            status.textContent = "数据通道未打开，先点连接";
+            return;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = preview.videoWidth;
+        canvas.height = preview.videoHeight;
+        canvas.getContext("2d").drawImage(preview, 0, 0);
+        canvas.toBlob((blob) => {
+            dc.send(blob);
+            status.textContent = `已发送一帧 JPEG（${blob.size} 字节）`;
+        }, "image/jpeg", 0.8);
     };
 </script>
 </body>
