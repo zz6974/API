@@ -1,0 +1,1 @@
+ deps/usrsctp/usrsctplib/libusrsctp.a -lws2_32 deps/libsrtp/libsrtp2.a "../../cc_sdk/Environment/openssl-cmake/ssl/libssl.dll.a" "../../cc_sdk/Environment/openssl-cmake/crypto/libcrypto.dll.a" deps/libjuice/libjuice.a -liphlpapi -lcrypt32 -lws2_32 -lbcrypt -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 

@@ -1,0 +1,2 @@
+D:\qt\Tools\mingw1310_64\bin\ar.exe qc libminizip.a CMakeFiles/minizip.dir/Environment/zlib/contrib/minizip/ioapi.c.obj CMakeFiles/minizip.dir/Environment/zlib/contrib/minizip/iowin32.c.obj CMakeFiles/minizip.dir/Environment/zlib/contrib/minizip/unzip.c.obj CMakeFiles/minizip.dir/Environment/zlib/contrib/minizip/zip.c.obj
+D:\qt\Tools\mingw1310_64\bin\ranlib.exe libminizip.a

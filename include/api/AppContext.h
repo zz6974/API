@@ -4,6 +4,10 @@
 #include "api/web/http/HttpServer.h"
 #include "api/web/http/Router.h"
 #include "infra/net/WebRTCSessionManager.h"
+#include "api/web/controller/AuthController.h"
+#include "api/web/controller/CameraController.h"
+#include "api/web/controller/IdController.h"
+#include "api/web/controller/PhotoController.h"
 
 namespace api::app {
 class AuthService;

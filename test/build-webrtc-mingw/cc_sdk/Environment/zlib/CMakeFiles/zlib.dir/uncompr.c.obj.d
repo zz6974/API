@@ -1,0 +1,29 @@
+cc_sdk/Environment/zlib/CMakeFiles/zlib.dir/uncompr.c.obj: \
+ D:\Project\CPP_Porject\API\API\CC_SDK\Environment\zlib\uncompr.c \
+ D:\Project\CPP_Porject\API\API\CC_SDK\Environment\zlib\zlib.h \
+ D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/zlib/zconf.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/stddef.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/stddef.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/crtdefs.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/corecrt.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_mac.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_secapi.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sdks/_mingw_ddk.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/limits.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/syslimits.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/limits.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sys/types.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_off_t.h \
+ D:/qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/stdarg.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/stdarg.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_stdarg.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/unistd.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/io.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/string.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sec_api/string_s.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/process.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/corecrt_startup.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/getopt.h \
+ D:/qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/pthread_unistd.h

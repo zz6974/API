@@ -21,16 +21,18 @@ set(NO_EXAMPLES ON CACHE BOOL "" FORCE)
 set(NO_TESTS    ON CACHE BOOL "" FORCE)
 set(NO_MEDIA    OFF CACHE BOOL "" FORCE)   # 启用媒体：RTC_ENABLE_MEDIA=1（H264 打包依赖）
 set(ENABLE_OPENSSL OFF CACHE BOOL "" FORCE) # libsrtp 先用内置 cipher，避开系统 OpenSSL 查找
+set(ENABLE_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE) # libsrtp 默认 ON，MinGW 下 -Wformat 警告会被升级为错误
 FetchContent_Declare(libdatachannel
     SOURCE_DIR     ${CMAKE_SOURCE_DIR}/Enviroment/libdatachannel
     DOWNLOAD_COMMAND "")
 FetchContent_MakeAvailable(libdatachannel)
 # ========================================
 
-if(DEFINED ENV{OpenCV_DIR})
-    set(OpenCV_DIR $ENV{OpenCV_DIR}) # 从环境变量接 OpenCV 安装路径
-endif()
-find_package(OpenCV REQUIRED)
+file(GLOB OPENCV_RUNTIME_DLLS
+        "D:/opencv_mingw/OpenCV-MinGW-Build-OpenCV-4.5.5-x64/x64/mingw/bin/*.dll")
+#add_custom_command(TARGET API POST_BUILD
+#        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#        ${OPENCV_RUNTIME_DLLS} "$<TARGET_FILE_DIR:API>")
 
 set(API_INC_DIR  ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(NLOHMANN_INC ${CMAKE_CURRENT_SOURCE_DIR}/CC_SDK/Environment/mirrors_nlohmann_json/include)
@@ -135,7 +137,6 @@ add_executable(API
         include/api/infra/net/WebrtcSession.h
         include/api/app/port/IQueue.h
         include/api/app/port/IThreadPool.h
-        test/test_AuthService.cpp
 )
 target_include_directories(API PUBLIC
     ${API_INC_DIR}

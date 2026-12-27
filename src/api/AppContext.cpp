@@ -12,8 +12,7 @@
 #include "api/infra/persistence/FilePhotoRepository.h"
 #include "api/web/controller/AuthController.h"
 #include "api/web/controller/CameraController.h"
-#include "api/web/controller/IdController.h"
-#include "api/web/controller/PhotoController.h"
+
 #include "api/web/controller/StaticController.h"
 
 namespace api {
@@ -41,6 +40,8 @@ bool AppContext::Init(const common::ServerConfig& config) {
     authService_ = std::make_shared<app::AuthService>(config_.account, config_.password);
 
     // 3. 接口层：控制器 + 路由注册
+    // auto cameraController = std::make_shared<web::CameraController>(cameraService_);
+
     auto cameraController = std::make_shared<web::CameraController>(cameraService_);
     auto photoController = std::make_shared<web::PhotoController>(photoService_);
     auto authController = std::make_shared<web::AuthController>(authService_);
@@ -94,6 +95,7 @@ void AppContext::Shutdown() {
     if (webSocketStream_) webSocketStream_->Stop();
     if (heartbeat_) heartbeat_->Stop();
     if (channelManager_) channelManager_->Stop();
+
 }
 
 } // namespace api

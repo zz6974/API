@@ -43,7 +43,8 @@ public:
     bool SendDataBinary(const std::vector<char>& data , size_t size);
     void SetDataChannel(std::function<void(const std::vector<char>&, bool)> onMessage);
 
-    SignalingState GetSignalingState();
+    /// 协商完成：ICE/DTLS 连接已建立（等价于 GetSignalingState() == Connected）
+    SignalingState GetSignalingState() ;
     void OnRemoteSdp(const std::string& sdp);
     void OnRemoteCandidate(const std::string& candidate, const std::string& mid);
     void Watch(std::shared_ptr<app::ICameraChannel> channel);
@@ -60,6 +61,7 @@ private:
 
     std::shared_ptr<app::ICameraChannel> channel_;
     std::shared_ptr<WebRTCConnection> connection_;
+    std::function<void(const std::vector<char>&, bool)> dataHandler_;
     std::thread streamThread_;
     std::atomic<bool> streaming_{false};
     std::atomic<bool> closed_{false};

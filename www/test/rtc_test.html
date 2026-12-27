@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>摄像头单路测试</title>
+</head>
+<body>
+<h1>摄像头单路测试</h1>
+
+<label for="ip">IP</label>
+<input id="ip" type="text" value="127.0.0.1">
+<label for="port">PORT</label>
+<input id="port" type="number" min="0" value="8084">
+<button id="connect">连接</button>
+<button id="stop" disabled>停止</button>
+<br>
+<label for="deviceId">设备号</label>
+<input id="deviceId" type="number" min="0" value="0">
+<br>
+<button id="loadFrame">发送一帧</button>
+<input id="sendTextInput" type="text" placeholder="要发送的文本">
+<button id="SendText">发送文本</button>
+
+<p id="status">未连接</p>
+<video id="preview" width="640" autoplay playsinline muted></video>
+
+<script>
+    "use strict";
+
+    // ---- DOM 元素 ----
+    const el = {
+        ip: document.getElementById("ip"),
+        port: document.getElementById("port"),
+        connect: document.getElementById("connect"),
+        stop: document.getElementById("stop"),
+        loadFrame: document.getElementById("loadFrame"),
+        sendText: document.getElementById("SendText"),
+        sendTextInput: document.getElementById("sendTextInput"),
+        status: document.getElementById("status"),
+        preview: document.getElementById("preview"),
+    };
+
+    // ---- 运行时状态 ----
+    let ws = null;          // 信令 WebSocket
+    let pc = null;          // WebRTC 连接
+    let dc = null;          // "control" 数据通道
+    let stream = null;      // 摄像头流
+    let connectSeq = 0;     // 连接代号：cleanup 时自增，使在途的异步结果失效
+
+    // 帧捕获复用的离屏画布，避免每次发送都新建 DOM 元素
+    const frameCanvas = document.createElement("canvas");
+    const frameCtx = frameCanvas.getContext("2d");
+
+    function setStatus(text) {
+        el.status.textContent = text;
+    }
+
+    /** 从 SDP 中提取音频段/视频段的第一个 ssrc（主 ssrc，rtx 在后面） */
+    function parseSsrc(sdp) {
+        const pickIn = (from, to) => {
+            const seg = to === -1 ? sdp.slice(from) : sdp.slice(from, to);
+            const m = seg.match(/a=ssrc:(\d+)/);
+            return m ? Number(m[1]) : 0;
+        };
+        const audioIdx = sdp.indexOf("m=audio");
+        const videoIdx = sdp.indexOf("m=video");
+        return {
+            audioSsrc: audioIdx === -1 ? 0 : pickIn(audioIdx, videoIdx),
+            videoSsrc: videoIdx === -1 ? 0 : pickIn(videoIdx, -1),
+        };
+    }
+
+    /** WebSocket 打开时才发送 JSON，避免 readyState 检查散落各处 */
+    function sendJson(obj) {
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+    }
+
+    /** 释放链路与摄像头资源；connectSeq 自增使在途异步操作失效 */
+    function cleanup() {
+        connectSeq++;
+        if (dc) {
+            dc.onopen = dc.onmessage = null;
+            dc.close();
+            dc = null;
+        }
+        if (pc) {
+            pc.onicecandidate = pc.onconnectionstatechange = null;
+            pc.close();
+            pc = null;
+        }
+        if (ws) {
+            ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+            ws.close();
+            ws = null;
+        }
+        if (stream) {
+            for (const track of stream.getTracks()) track.stop();
+            stream = null;
+        }
+        el.preview.srcObject = null;
+        el.connect.disabled = false;
+        el.stop.disabled = true;
+    }
+
+    // “连接”按钮：建立 WebRTC 链路（信令走 ws://ip:8084/ws）
+    el.connect.onclick = async () => {
+        const ip = el.ip.value.trim();
+        const portNum = el.port.valueAsNumber;
+        if (!ip || !portNum) {
+            setStatus("请输入IP和端口");
+            return;
+        }
+
+        cleanup();                       // 重复连接前先释放旧链路
+        const seq = connectSeq;
+        el.connect.disabled = true;
+        el.stop.disabled = false;        // 连接中允许取消
+        setStatus(`正在连接 ${ip}:${portNum}`);
+
+        try {
+            // 1. 采集摄像头，预览到 <video>
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            if (seq !== connectSeq) {    // 等待期间被“停止”或重新连接打断
+                for (const track of stream.getTracks()) track.stop();
+                return;
+            }
+            el.preview.srcObject = stream;
+
+            // 2. 建 RTCPeerConnection，媒体轨道自动 RTP 发送
+            pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+            for (const track of stream.getTracks()) pc.addTrack(track, stream);
+
+            // 3. 浏览器(offerer)创建 "control" 数据通道，服务端通过 onDataChannel 接收
+            dc = pc.createDataChannel("control");
+            dc.onopen = () => setStatus("数据通道已打开");
+            dc.onmessage = (ev) => console.log("收到服务端数据:", ev.data);
+
+            // P2P 链路建立/断开时更新提示
+            pc.onconnectionstatechange = () => {
+                switch (pc.connectionState) {
+                    case "connected":
+                        setStatus("P2P 连接已建立");
+                        break;
+                    case "disconnected":
+                    case "failed":
+                        setStatus("连接已断开");
+                        break;
+                }
+            };
+
+            // 4. 本端 ICE 候选发给服务端
+            pc.onicecandidate = (e) => {
+                if (!e.candidate) return;
+                sendJson({
+                    type: "candidate",
+                    candidate: e.candidate.candidate,
+                    mid: e.candidate.sdpMid
+                });
+            };
+
+            // 5. 连信令服务器，发 offer
+            ws = new WebSocket(`ws://${ip}:${portNum}/ws`);
+            ws.onopen = async () => {
+                setStatus("信令已连接，开始协商");
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+                const { videoSsrc, audioSsrc } = parseSsrc(pc.localDescription.sdp);
+                sendJson({
+                    type: "offer",
+                    sdp: pc.localDescription.sdp,
+                    videoSsrc, audioSsrc
+                });
+            };
+            ws.onmessage = async (e) => {
+                const msg = JSON.parse(e.data);
+                if (msg.type === "answer") {
+                    await pc.setRemoteDescription({ type: "answer", sdp: msg.sdp });
+                    setStatus("协商完成，P2P 连接建立中…");
+                } else if (msg.type === "candidate") {
+                    await pc.addIceCandidate({ candidate: msg.candidate, sdpMid: msg.mid });
+                }
+            };
+            ws.onerror = () => setStatus("信令连接失败");
+            ws.onclose = () => {
+                if (pc && pc.connectionState !== "connected") setStatus("信令已断开");
+            };
+        } catch (err) {
+            setStatus(err && err.message ? err.message : String(err));
+            cleanup();
+        }
+    };
+
+    // “停止”按钮：释放链路与摄像头
+    el.stop.onclick = () => {
+        cleanup();
+        setStatus("已停止");
+    };
+
+    // “发送一帧”按钮：抓 <video> 当前帧经 DataChannel 发给服务端
+    el.loadFrame.onclick = () => {
+        if (!dc || dc.readyState !== "open") {
+            setStatus("数据通道未打开，先点连接");
+            return;
+        }
+        const { videoWidth, videoHeight } = el.preview;
+        if (!videoWidth || !videoHeight) {
+            setStatus("没有可发送的视频帧");
+            return;
+        }
+        frameCanvas.width = videoWidth;
+        frameCanvas.height = videoHeight;
+        frameCtx.drawImage(el.preview, 0, 0);
+        frameCanvas.toBlob((blob) => {
+            dc.send(blob);
+            setStatus(`已发送一帧 JPEG（${blob.size} 字节）`);
+        }, "image/jpeg", 0.8);
+    };
+
+    // “发送文本”按钮：经 DataChannel 发送文本
+    const sendText = (text) => {
+        if (!dc || dc.readyState !== "open") {
+            setStatus("数据通道未打开，先点连接");
+            return;
+        }
+        dc.send(text);
+        setStatus(`已发送文本：${text}`);
+    };
+    el.sendText.onclick = () => {
+        const text = el.sendTextInput.value.trim();
+        if (!text) {
+            setStatus("请输入要发送的文本");
+            return;
+        }
+        sendText(text);
+    };
+    el.sendTextInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") el.sendText.click();
+    });
+
+    // 离开页面前释放摄像头
+    window.addEventListener("beforeunload", cleanup);
+</script>
+</body>
+</html>

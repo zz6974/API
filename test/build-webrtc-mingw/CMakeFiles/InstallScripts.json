@@ -1,0 +1,22 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/cppp-reiconv/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/cppp-reiconv/build-aux/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/filesystem/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/mirrors_nlohmann_json/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/openssl-cmake/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/openssl-cmake/crypto/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/openssl-cmake/ssl/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/cc_sdk/Environment/zlib/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/plog/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/usrsctp/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/usrsctp/usrsctplib/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libsrtp/cmake_install.cmake",
+		"D:/Project/CPP_Porject/API/API/test/build-webrtc-mingw/_deps/libdatachannel-build/deps/libjuice/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

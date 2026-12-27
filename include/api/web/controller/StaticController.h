@@ -16,5 +16,4 @@ namespace api::web {
     };
 }
 
-
 #endif //API_STATICCONTROLLER_H

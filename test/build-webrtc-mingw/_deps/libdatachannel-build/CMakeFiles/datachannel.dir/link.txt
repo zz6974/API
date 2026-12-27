@@ -1,0 +1,3 @@
+D:\python\Lib\site-packages\cmake\data\bin\cmake.exe -E rm -f CMakeFiles\datachannel.dir/objects.a
+D:\qt\Tools\mingw1310_64\bin\ar.exe qc CMakeFiles\datachannel.dir/objects.a @CMakeFiles\datachannel.dir\objects1.rsp
+D:\qt\Tools\mingw1310_64\bin\g++.exe -shared -o libdatachannel.dll -Wl,--out-implib,libdatachannel.dll.a -Wl,--major-image-version,0,--minor-image-version,22 -Wl,--whole-archive CMakeFiles\datachannel.dir/objects.a -Wl,--no-whole-archive @CMakeFiles\datachannel.dir\linkLibs.rsp
