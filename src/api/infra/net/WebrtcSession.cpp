@@ -11,6 +11,7 @@ WebRTCSession::WebRTCSession(SOCKET clientId, std::string SDP,
     : clientId_(clientId),
       videoSsrc_(videoSsrc), audioSsrc_(audioSsrc),
       signalSender_(std::move(sender)),
+      state_(SignalingState::Answering),
       connection_(std::make_shared<WebRTCConnection>()) {
     if (!connection_->SetupPeerConnect()) {
         LOG_ERROR("WebRTCSession: SetupPeerConnect failed");
@@ -18,6 +19,7 @@ WebRTCSession::WebRTCSession(SOCKET clientId, std::string SDP,
     }
     connection_->SetOnSignal([this](const std::string& json) { signalSender_(json); });
     connection_->SetOnConnected([this]() { markConnected(); });
+    connection_->SetOnClosed([this]() { markClosed(); });
 
     // connection_->SetThreadPool(/*Manager 传入的全局池*/);
 
@@ -25,7 +27,15 @@ WebRTCSession::WebRTCSession(SOCKET clientId, std::string SDP,
     if (audioSsrc_) connection_->SetupAudioTrack(*audioSsrc_);
 
     connection_->SetupDataChannel("control");
-    connection_->SetRemoteDescription(SDP);
+    connection_->SetOnMessage([this](const std::vector<char>& msg, bool isBinary) {
+        if (dataHandler_) {
+            dataHandler_(msg, isBinary);
+        } else {
+            LOG_WARN("WebRTCSession: no data channel handler, message dropped (size=%zu)", msg.size());
+        }
+    });
+    connection_->SetRemoteDescription(SDP, rtc::Description::Type::Offer);
+    connection_->SetLocalDescription(rtc::Description::Type::Answer);
 }
 
 WebRTCSession::~WebRTCSession() {
@@ -62,21 +72,22 @@ void WebRTCSession::markClosed() {
 }
 
 bool WebRTCSession::SendDataText(std::string &text) {
-    if (!connection_ && closed_)
+    if (!connection_ || closed_)
         return false;
     connection_->SendText(text);
     return true;
 }
 
 bool WebRTCSession::SendDataBinary(const std::vector<char> &data, size_t size) {
-    if (!connection_ && closed_)
+    if (!connection_ || closed_)
         return false;
-    connection_->SendBinary(&data, size);
+    connection_->SendBinary(data.data(), size);
     return true;
 }
 
 void WebRTCSession::SetDataChannel(std::function<void(const std::vector<char> &, bool)> onMessage) {
-
+    std::lock_guard<std::mutex> lock(mu_);
+    dataHandler_ = std::move(onMessage);
 }
 
 SignalingState WebRTCSession::GetSignalingState() {
@@ -101,7 +112,7 @@ void WebRTCSession::OnRemoteSdp(const std::string& sdp) {
     if (!connection_) {
         return;
     }
-    connection_->SetRemoteDescription(sdp);
+    connection_->SetRemoteDescription(sdp, rtc::Description::Type::Answer);
 }
 
 void WebRTCSession::OnRemoteCandidate(const std::string& candidate,
@@ -109,7 +120,7 @@ void WebRTCSession::OnRemoteCandidate(const std::string& candidate,
     if (!connection_) {
         return;
     }
-    connection_->AddRemoteCandidate(rtc::Candidate(candidate , mid));
+    connection_->AddRemoteCandidate(candidate, mid);
 }
 
 void WebRTCSession::Watch(std::shared_ptr<app::ICameraChannel> channel) {

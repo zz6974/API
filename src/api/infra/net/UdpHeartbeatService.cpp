@@ -49,7 +49,7 @@ void UdpHeartbeatService::Stop() {
 void UdpHeartbeatService::SendHeartbeat() {
     HeartbeatPacket packet{};
     std::strncpy(packet.type, "HEARTBEAT", sizeof(packet.type));
-    // packet.deviceId = deviceId_++; // 每次广播序号 +1，供对端区分新旧心跳
+    packet.deviceId = deviceId_++; // 每次广播序号 +1，供对端区分新旧心跳
     packet.timestamp = NowMs();
 
     CTL::ByteArray data(reinterpret_cast<const char*>(&packet), sizeof(packet));
@@ -66,7 +66,7 @@ void UdpHeartbeatService::SendLoop() {
         // 等一个 ACK（最多 3 秒）：收到即完成 UDP 打洞，对端后续可直连本机
         auto deadline = std::chrono::steady_clock::now()
                       + std::chrono::milliseconds(3000);
-        while (isRunning_ && std::chrono::steady_clock::now() < deadline) {
+        while (std::chrono::steady_clock::now() < deadline) {
             if (socket_->available()) {
                 CTL::DatagramPacket packet(1024);
                 socket_->receive(packet);
@@ -88,22 +88,22 @@ void UdpHeartbeatService::RecvLoop() {
         try {
             socket_->receive(packet);
         } catch (...) {
-            // 接收失败（如 socket 已关）短暂退避，避免异常风暴
             std::this_thread::sleep_for(std::chrono::milliseconds(3000));
             continue;
         }
 
         if (packet.getLength() < sizeof(HeartbeatPacket))
-            continue; // 残缺包直接忽略
+            continue;
 
         HeartbeatPacket pkt{};
         std::memcpy(&pkt, packet.getData(), sizeof(pkt));
 
-        // 过滤 ACK 回复（ACK 由 SendLoop 处理）
         if (std::strncmp(pkt.type, "HEARTBEAT_ACK", sizeof(pkt.type)) == 0) {
             continue;
         }
 
+        // LOG_INFO("[UdpHeartbeat] 收到来自 %s 的心跳, 序号 deviceId=%u",
+        //          packet.getAddress().getHostAddress().c_str(), pkt.deviceId);
         OnHeartbeatReceived(pkt);
     }
 }
@@ -114,7 +114,7 @@ void UdpHeartbeatService::OnHeartbeatReceived(const HeartbeatPacket& packet) {
         return;
     }
 
-    LOG_INFO("[UdpHeartbeat] 来自设备 %u 的心跳", packet.deviceId);
+    // LOG_INFO("[UdpHeartbeat] 来自设备 %u 的心跳", packet.deviceId);
     uint64_t rtt = NowMs() - packet.timestamp;
     LOG_INFO("[UdpHeartbeat] RTT: %llu ms", static_cast<unsigned long long>(rtt));
     if (rtt > 5000) {

@@ -17,8 +17,10 @@ void api::web::StaticController::RegisterRoutes(api::web::Router &router) {
 
     router.Add("GET" , "/style.css" , [this](auto &req , auto &res ,auto&)
         { ServeFile(res , "style.css" , "text/css; charset=utf-8"); });
-    router.Add("GET" , "/script.js" , [this](auto &req , auto &res ,auto&)
-        { ServeFile(res , "script.js" , "text/javascript; charset=utf-8"); });
+    router.Add("GET" , "/app.js" , [this](auto &req , auto &res ,auto&)
+        { ServeFile(res , "app.js" , "text/javascript; charset=utf-8"); });
+    router.Add("GET" , "/test/rtc_test.html" , [this](auto &req , auto &res ,auto&)
+        { ServeFile(res , "test/rtc_test.html" , "text/html; charset=utf-8"); });
 }
 
 void api::web::StaticController::ServeFile(CTL::Response &res, const std::string &fileName,

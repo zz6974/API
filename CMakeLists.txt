@@ -28,10 +28,11 @@ FetchContent_Declare(libdatachannel
 FetchContent_MakeAvailable(libdatachannel)
 # ========================================
 
-if(DEFINED ENV{OpenCV_DIR})
-    set(OpenCV_DIR $ENV{OpenCV_DIR}) # 从环境变量接 OpenCV 安装路径
-endif()
-find_package(OpenCV REQUIRED)
+file(GLOB OPENCV_RUNTIME_DLLS
+        "D:/opencv_mingw/OpenCV-MinGW-Build-OpenCV-4.5.5-x64/x64/mingw/bin/*.dll")
+#add_custom_command(TARGET API POST_BUILD
+#        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#        ${OPENCV_RUNTIME_DLLS} "$<TARGET_FILE_DIR:API>")
 
 set(API_INC_DIR  ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(NLOHMANN_INC ${CMAKE_CURRENT_SOURCE_DIR}/CC_SDK/Environment/mirrors_nlohmann_json/include)

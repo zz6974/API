@@ -60,6 +60,7 @@ namespace api::infra {
         using onSignalFunc    = std::function<void(const std::string& json)>;
         using onMessageFunc   = std::function<void(const std::vector<char>& message, bool isBinary)>;
         using onConnectedFunc = std::function<void()>;
+        using onClosedFunc    = std::function<void()>;
 
         WebRTCConnection() = default;
         ~WebRTCConnection();
@@ -76,8 +77,9 @@ namespace api::infra {
 
         void SendText(const std::string& text);
         void SendBinary(const void* data , size_t size);
-        void SetRemoteDescription(const std::string& sdp);
-        void AddRemoteCandidate(const std::string& candidate);
+        void SetRemoteDescription(const std::string& sdp, rtc::Description::Type type);
+        void SetLocalDescription(rtc::Description::Type type);
+        void AddRemoteCandidate(const std::string& candidate, const std::string& mid = "");
 
         [[nodiscard]] bool IsDataChannelOpen() const;
         [[nodiscard]] bool IsOpen() const;
@@ -88,6 +90,7 @@ namespace api::infra {
         void SetOnSignal(onSignalFunc func);
         void SetOnMessage(onMessageFunc func);
         void SetOnConnected(onConnectedFunc func);
+        void SetOnClosed(onClosedFunc func);
 
         void Close();
     private:
@@ -102,6 +105,7 @@ namespace api::infra {
         onSignalFunc m_onSignal;
         onMessageFunc m_onMessage;
         onConnectedFunc m_onConnected;
+        onClosedFunc m_onClosed;
     };
 
     class MediaStream : public std::enable_shared_from_this<MediaStream> {

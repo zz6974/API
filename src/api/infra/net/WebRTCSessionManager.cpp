@@ -35,6 +35,7 @@ void api::infra::WebRTCSessionManager::Stop() {
 
 void api::infra::WebRTCSessionManager::HandleOffer(SOCKET clientId, const std::string &json) {
     try {
+
         const auto obj = nlohmann::json::parse(json);
         const std::string sdp = obj.value("sdp", "");
         if (sdp.empty()) {
@@ -42,7 +43,6 @@ void api::infra::WebRTCSessionManager::HandleOffer(SOCKET clientId, const std::s
                       static_cast<long long>(clientId));
             return;
         }
-        // 优先读信令 JSON 中的 ssrc 字段，缺失时从 SDP 文本解析兜底
         std::optional<uint32_t> videoSsrc, audioSsrc;
         if (obj.contains("videoSsrc")) {
             videoSsrc = obj["videoSsrc"].get<uint32_t>();
@@ -60,7 +60,6 @@ void api::infra::WebRTCSessionManager::HandleOffer(SOCKET clientId, const std::s
                  static_cast<long long>(clientId),
                  videoSsrc.value_or(0), audioSsrc.value_or(0));
 
-        // 接收到的 sdp/ssrc 传入创建会话
         auto session = CreateSession(clientId, sdp, videoSsrc, audioSsrc);
         if (!session) {
             LOG_ERROR("WebRTCSessionManager: create session failed, client=%lld",
@@ -72,6 +71,7 @@ void api::infra::WebRTCSessionManager::HandleOffer(SOCKET clientId, const std::s
         LOG_ERROR("WebRTCSessionManager: handle offer failed: %s", e.what());
     }
 }
+
 //对 offer 的响应,必须基于 offer 产生
 void api::infra::WebRTCSessionManager::HandleAnswer(SOCKET clientId, const std::string &json) {
     auto session = Find(clientId);
@@ -238,7 +238,13 @@ void api::infra::WebRTCSessionManager::AcceptLoop() {
             taskQueue_.pop();
         }
         if (msg) {
-            msg();
+            try {
+                msg();
+            } catch (const std::exception& e) {
+                LOG_ERROR("WebRTCSessionManager: task failed: %s", e.what());
+            } catch (...) {
+                LOG_ERROR("WebRTCSessionManager: task failed with unknown exception");
+            }
         }
     }
     LOG_INFO("WebRTCSessionManager AcceptLoop stop");
